@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useId, useState, useSyncExternalStore } from 'react'
+import { usePathname } from 'next/navigation'
 import { jitter, playlist, poseById, type MascotHolds, type MascotMood } from '@/components/usetrilek/moods'
 import { Puppet } from '@/components/usetrilek/Puppet'
 import { GROUND, VIEW } from '@/components/usetrilek/rig'
@@ -17,6 +18,16 @@ const PUPPET_TOP = FEET_RATIO - (GROUND - VIEW.y) / VIEW.w
 
 /** Below this he is an icon: no confetti or clouds round him, no shadow under him. */
 const SMALL = 100
+
+const phoneQuery = {
+  subscribe(onChange: () => void) {
+    const mq = window.matchMedia('(max-width: 1023px)')
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  },
+  get: () => window.matchMedia('(max-width: 1023px)').matches,
+  server: () => false,
+}
 
 const reducedMotion = {
   subscribe(onChange: () => void) {
@@ -51,7 +62,13 @@ export function Mascot({
   still?: boolean
   className?: string
 }) {
-  if (still) return <StaticMascot size={size} mood={mood} holds={holds} tongue={tongue} className={className} />
+  const phone = useSyncExternalStore(phoneQuery.subscribe, phoneQuery.get, phoneQuery.server)
+  const inApp = usePathname()?.startsWith('/dashboard') ?? false
+  // On public pages a phone gets the drawing: every live puppet animates SVG on the
+  // main thread, and with several on the landing page (one in the fixed navbar)
+  // scrolling stuttered. The logged-in app keeps him alive, one at a time.
+  if (still || (phone && !inApp))
+    return <StaticMascot size={size} mood={mood} holds={holds} tongue={tongue} className={className} />
   return <LiveMascot size={size} mood={mood} holds={holds} tongue={tongue} className={className} />
 }
 

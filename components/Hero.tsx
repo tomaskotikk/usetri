@@ -77,7 +77,7 @@ export function Hero() {
         mouseX.set(0)
         mouseY.set(0)
       }}
-      className="relative isolate overflow-hidden min-h-screen flex items-center pt-24 sm:pt-28 pb-32 px-4 text-white"
+      className="relative isolate overflow-hidden min-h-svh lg:min-h-screen flex items-center pt-24 sm:pt-28 pb-32 px-4 text-white"
       style={tilt ? { perspective: 2200 } : undefined}
     >
       <Backdrop variant="dark" />
