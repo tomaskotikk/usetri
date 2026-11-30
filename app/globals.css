@@ -200,6 +200,9 @@ body {
   overflow: hidden;
   background: #ffffff;
   isolation: isolate;
+  /* iOS Safari ignores overflow+radius on transformed children without this */
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  transform: translateZ(0);
 }
 
 .phone-glare {
@@ -317,5 +320,28 @@ body {
   .animate-drift-b,
   .text-shimmer {
     animation: none;
+  }
+}
+
+/*
+ * Phones: everything that repaints every frame goes. Endless background drifts, the
+ * shimmering headline and the floating phone kept the GPU busy while scrolling, and
+ * backdrop-filter re-blurs whatever is behind it on each scroll step.
+ */
+@media (max-width: 1023px) {
+  .animate-drift-a,
+  .animate-drift-b,
+  .animate-float,
+  .animate-marquee,
+  .text-shimmer {
+    animation: none !important;
+  }
+  .glass-dark {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .grain::after {
+    display: none;
   }
 }

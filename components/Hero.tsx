@@ -1,4 +1,6 @@
 'use client'
+
+import { useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import {
   motion,
@@ -40,6 +42,14 @@ const railServices = [
   providerMeta.adobe,
 ]
 
+const TILT_QUERY = '(min-width: 1024px) and (pointer: fine)'
+function subscribeTilt(cb: () => void) {
+  const mq = window.matchMedia(TILT_QUERY)
+  mq.addEventListener('change', cb)
+  return () => mq.removeEventListener('change', cb)
+}
+const readTilt = () => window.matchMedia(TILT_QUERY).matches
+
 export function Hero() {
   const reduceMotion = useReducedMotion()
   const mouseX = useMotionValue(0)
@@ -55,6 +65,9 @@ export function Hero() {
     mouseY.set((e.clientY - rect.top) / rect.height - 0.5)
   }
 
+  // The 3D tilt only means something under a mouse. On phones it just creates a 3D
+  // context, which makes iOS stop clipping the rounded phone screen.
+  const tilt = useSyncExternalStore(subscribeTilt, readTilt, () => false)
   const entrance = reduceMotion ? false : 'hidden'
 
   return (
@@ -65,7 +78,7 @@ export function Hero() {
         mouseY.set(0)
       }}
       className="relative isolate overflow-hidden min-h-screen flex items-center pt-24 sm:pt-28 pb-32 px-4 text-white"
-      style={{ perspective: 2200 }}
+      style={tilt ? { perspective: 2200 } : undefined}
     >
       <Backdrop variant="dark" />
 
@@ -76,14 +89,6 @@ export function Hero() {
         animate={{ opacity: 1 }}
         transition={{ duration: 2.6, delay: 0.15, ease: 'easeOut' }}
         className="absolute -right-[7%] -top-[5%] h-[900px] w-[900px] hidden lg:block"
-      >
-        <GlobeCanvas className="h-full w-full" />
-      </motion.div>
-      <motion.div
-        initial={reduceMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 0.6 }}
-        transition={{ duration: 2.6, delay: 0.15, ease: 'easeOut' }}
-        className="absolute -right-[32%] top-[52%] h-[560px] w-[560px] lg:hidden"
       >
         <GlobeCanvas className="h-full w-full" />
       </motion.div>
@@ -136,7 +141,7 @@ export function Hero() {
           initial={reduceMotion ? false : { opacity: 0, y: 64, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ delay: 0.55, duration: 1.7, ease: EASE }}
-          style={{ rotateX: phoneRotateX, rotateY: phoneRotateY }}
+          style={tilt ? { rotateX: phoneRotateX, rotateY: phoneRotateY } : undefined}
           className="relative z-10 justify-self-center lg:justify-self-end"
         >
           {/* halo so the phone separates from the globe behind it */}

@@ -304,7 +304,7 @@ export function PhoneMockup() {
   const due = groups[1]
 
   return (
-    <div className="phone-shell relative w-[292px] max-w-full" role="img" aria-label="Úvodní obrazovka aplikace Ušetři">
+    <div className="phone-shell relative w-[292px] shrink-0" role="img" aria-label="Úvodní obrazovka aplikace Ušetři">
       {/* physical side buttons */}
       <div className="phone-button left-[-3px] top-[112px] h-[28px]" />
       <div className="phone-button left-[-3px] top-[160px] h-[52px]" />
