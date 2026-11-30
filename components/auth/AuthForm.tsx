@@ -131,11 +131,12 @@ export function AuthForm({
 
         {!isLogin && (
           <p className="text-center text-[12px] text-fg-muted">
-            Registrací potvrzuješ, že ti je alespoň 18 let a souhlasíš s{' '}
+            Registrací potvrzuješ, že ti je alespoň 18 let, souhlasíš s{' '}
             <Link href="/podminky" className="underline underline-offset-2 hover:text-navy-deep">
               podmínkami
-            </Link>
-            .
+            </Link>{' '}
+            a bereš na vědomí, že Ušetři je jen prostředník — platby probíhají přímo mezi uživateli a za ně
+            neručíme.
           </p>
         )}
       </form>

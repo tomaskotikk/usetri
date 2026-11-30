@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ScamWarning } from '@/components/dashboard/ScamWarning'
 import { Suspense } from 'react'
 import { PlusCircle, SlidersHorizontal } from 'lucide-react'
 import { EmptyState } from '@/components/dashboard/EmptyState'
@@ -28,8 +29,11 @@ export default async function OffersPage({
         eyebrow="Tržiště"
         title="Objevit"
         subtitle="Volná místa v rodinných plánech, která nabízí ostatní členové."
+        mascot="search"
         action={{ href: '/dashboard/nova', label: 'Nabídnout místo' }}
       />
+
+      <ScamWarning />
 
       <Suspense fallback={<div className="h-12 rounded-xl border border-border bg-white" />}>
         <OfferFilters />

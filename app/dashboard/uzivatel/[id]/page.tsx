@@ -6,7 +6,8 @@ import { Avatar } from '@/components/dashboard/Sidebar'
 import { OfferCard } from '@/components/dashboard/OfferCard'
 import { SectionHeading } from '@/components/dashboard/PageHeader'
 import { EmptyState } from '@/components/dashboard/EmptyState'
-import { getProfile, requireUser } from '@/lib/dashboard'
+import { getProfile, getSocials, requireUser } from '@/lib/dashboard'
+import { ContactButtons } from '@/components/dashboard/ContactButtons'
 import { formatSince } from '@/lib/format'
 
 export const metadata: Metadata = { title: 'Profil člena — Ušetři' }
@@ -29,6 +30,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
 
   const profile = await getProfile(supabase, user.id, id)
   if (!profile) notFound()
+  const socials = await getSocials(supabase, profile.id)
 
   // Looking at your own row should land on the page where you can change things.
   if (profile.id === user.id) {
@@ -65,6 +67,10 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
             </h1>
             <p className="mt-1 text-sm text-white/55">Připojil se {formatSince(profile.joinedAt)}</p>
           </div>
+        </div>
+
+        <div className="mt-5">
+          <ContactButtons socials={socials} name={profile.name} tone="dark" />
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">

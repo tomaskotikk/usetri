@@ -1,13 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeft, Clock, ShieldCheck, Star, Users } from 'lucide-react'
+import { ChevronLeft, Clock, ShieldCheck, Users } from 'lucide-react'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
-import { JoinButton } from '@/components/catalogue/JoinButton'
 import { ServiceIcon } from '@/components/illustrations/ServiceIcon'
-import { Progress } from '@/components/ui/progress'
-import { groupsForService } from '@/lib/service-groups'
 import { categories, getService, pricePerSeat, savingsPercent, services } from '@/types/service'
 
 export function generateStaticParams() {
@@ -34,7 +31,6 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
   if (!service) notFound()
 
   const category = categories.find((c) => c.id === service.category)
-  const groups = groupsForService(service)
   const perSeat = pricePerSeat(service)
   const related = services.filter((s) => s.category === service.category && s.slug !== service.slug).slice(0, 4)
 
@@ -106,60 +102,27 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
         <div className="mx-auto max-w-6xl px-4 py-14 grid lg:grid-cols-[1.5fr_1fr] gap-10 items-start">
           <section>
             <h2 className="font-display font-extrabold text-2xl md:text-3xl text-navy-deep tracking-tight">
-              Otevřené skupiny
+              Volná místa
             </h2>
             <p className="text-fg-muted mt-2 mb-7">
-              {groups.length === 1
-                ? '1 skupina hledá další členy.'
-                : groups.length < 5
-                  ? `${groups.length} skupiny hledají další členy.`
-                  : `${groups.length} skupin hledá další členy.`}{' '}
-              Vyber si organizátora a přidej se.
+              Skupiny zakládají skuteční uživatelé Ušetři. Aktuální nabídky pro {service.name} uvidíš po
+              přihlášení — když žádná zrovna není, založ vlastní a pozvi lidi.
             </p>
 
-            <div className="space-y-4">
-              {groups.map((group) => {
-                const left = group.seatsTotal - group.seatsTaken
-                return (
-                  <article
-                    key={group.id}
-                    className="surface-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center gap-5"
-                  >
-                    <div className="h-12 w-12 rounded-full bg-navy-deep text-white grid place-items-center font-semibold shrink-0">
-                      {group.organiser.charAt(0)}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="font-semibold text-navy-deep">{group.organiser}</p>
-                        <span className="flex items-center gap-1 text-xs text-fg-muted">
-                          <Star className="h-3.5 w-3.5 fill-brand text-brand" />
-                          {group.rating}
-                        </span>
-                        <span className="flex items-center gap-1 text-xs text-fg-muted">
-                          <Clock className="h-3.5 w-3.5" />
-                          {group.runningMonths} měs. aktivní
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-3 mt-3">
-                        <Progress
-                          value={(group.seatsTaken / group.seatsTotal) * 100}
-                          className="h-1.5 w-full flex-1 max-w-[220px]"
-                        />
-                        <span className="text-xs text-fg-muted font-mono whitespace-nowrap">
-                          {group.seatsTaken}/{group.seatsTotal} obsazeno
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4 sm:flex-col sm:items-end shrink-0">
-                      <p className="font-mono font-bold text-xl text-navy-deep">{group.price} Kč</p>
-                      <JoinButton label={left > 0 ? 'Přidat se' : 'Obsazeno'} />
-                    </div>
-                  </article>
-                )
-              })}
+            <div className="surface-card rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex-1 text-sm text-fg-muted">
+                Ušetři jen propojuje lidi. Platíš přímo organizátorovi skupiny, my peníze nepřijímáme ani
+                nepřeposíláme.{' '}
+                <Link href="/bezpecnost" className="text-navy-deep font-semibold underline underline-offset-4 decoration-brand">
+                  Jak se chránit
+                </Link>
+              </div>
+              <Link
+                href={`/dashboard/nabidky?q=${encodeURIComponent(service.name)}`}
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-brand px-5 font-semibold text-brand-foreground hover:bg-brand-soft shrink-0"
+              >
+                Zobrazit nabídky
+              </Link>
             </div>
 
             {related.length > 0 && (
@@ -193,7 +156,12 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               <p className="font-display font-bold text-xl text-navy-deep mt-1 mb-4">
                 Založ vlastní a pozvi lidi
               </p>
-              <JoinButton label="Založit skupinu" full />
+              <Link
+                href="/dashboard/nova"
+                className="flex h-11 w-full items-center justify-center rounded-xl bg-brand font-semibold text-brand-foreground hover:bg-brand-soft"
+              >
+                Založit skupinu
+              </Link>
 
               <dl className="mt-6 pt-5 border-t border-border space-y-3 text-sm">
                 <div className="flex justify-between">
@@ -224,11 +192,11 @@ export default async function ServiceDetailPage({ params }: { params: Promise<{ 
               </p>
               <p className="flex items-start gap-2.5">
                 <Users className="h-4 w-4 text-brand mt-0.5 shrink-0" />
-                Organizátoři mají hodnocení od ostatních členů.
+                Před platbou si ověř organizátora — za ostatní uživatele neručíme.
               </p>
               <p className="flex items-start gap-2.5">
                 <Clock className="h-4 w-4 text-brand mt-0.5 shrink-0" />
-                Odejít můžeš ke konci zaplaceného měsíce.
+                Podmínky odchodu si domlouváš přímo s organizátorem.
               </p>
             </div>
           </aside>

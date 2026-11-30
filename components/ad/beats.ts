@@ -40,9 +40,9 @@ export const beats: Beat[] = [
   {
     screen: 'escrow',
     ms: 3400,
-    kicker: 'Bezpečná platba',
-    head: tok('Peníze držíme v úschově, dokud nemáš přístup.', ['v', 'úschově']),
-    sub: 'Nedorazí přístup do 72 hodin? Vracíme automaticky.',
+    kicker: 'Přímá platba',
+    head: tok('Platíš přímo organizátorovi, žádný prostředník.', ['přímo']),
+    sub: 'QR platba z tvé banky. My peníze nedržíme.',
     mood: 'think',
     holds: 'bag',
   },
@@ -50,8 +50,8 @@ export const beats: Beat[] = [
     screen: 'payment',
     ms: 2800,
     kicker: 'Každý měsíc',
-    head: tok('O platby se staráme my.', ['my']),
-    sub: 'Žádné upomínky, žádné trapné zprávy.',
+    head: tok('Přehled plateb na jednom místě.', ['jednom', 'místě']),
+    sub: 'Kdo zaplatil a kdo ne — bez dohledávání.',
     mood: 'cheer',
   },
   {

@@ -1,4 +1,5 @@
 'use client'
+import { TutorialLink } from './OnboardingTutorial'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Compass, Home, LayoutDashboard, LogOut, Plus, PlusCircle, UserRound, Users } from 'lucide-react'
@@ -95,6 +96,7 @@ export function Sidebar({ user }: { user: DashboardUser }) {
             </div>
           </div>
         </Link>
+        <TutorialLink className="mt-2 w-full rounded-xl py-2 text-[13px] font-medium text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white" />
         <form action={logout}>
           <button
             type="submit"

@@ -6,9 +6,23 @@ export type Database = {
   public: {
     Tables: {
       profiles: {
-        Row: { id: string; full_name: string | null; avatar_url: string | null; created_at: string }
+        Row: {
+          id: string
+          full_name: string | null
+          avatar_url: string | null
+          created_at: string
+          instagram: string | null
+          facebook: string | null
+          contact_email: string | null
+        }
         Insert: { id: string; full_name?: string | null; avatar_url?: string | null }
-        Update: { full_name?: string | null; avatar_url?: string | null }
+        Update: {
+          full_name?: string | null
+          avatar_url?: string | null
+          instagram?: string | null
+          facebook?: string | null
+          contact_email?: string | null
+        }
         Relationships: []
       }
       services: {

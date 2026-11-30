@@ -234,9 +234,9 @@ function CatalogScreen() {
 
 function EscrowScreen() {
   const steps = [
-    { label: 'Zaplaceno', note: '50 Kč strženo z karty', state: 'done' },
-    { label: 'Čekáme na přístup', note: 'Matěj tě pozve do tarifu', state: 'active' },
-    { label: 'Uvolníme majiteli', note: 'Až potvrdíš, že to funguje', state: 'todo' },
+    { label: 'Naskenuj QR', note: '50 Kč z tvé banky', state: 'done' },
+    { label: 'Nahlas platbu', note: 'Matěj tě pozve do tarifu', state: 'active' },
+    { label: 'Matěj potvrdí', note: 'Peníze mu přišly přímo', state: 'todo' },
   ] as const
 
   return (
@@ -260,9 +260,9 @@ function EscrowScreen() {
         </motion.div>
 
         <motion.div {...rise(0.18)} className="text-center mt-3.5">
-          <p className="font-display text-[17px] font-extrabold text-navy-deep tracking-tight">Platba v úschově</p>
+          <p className="font-display text-[17px] font-extrabold text-navy-deep tracking-tight">Platba přes QR</p>
           <p className="text-[11px] text-fg-muted mt-1 px-2 leading-relaxed">
-            Tvých 50 Kč drží Stripe, ne majitel účtu.
+            Peníze jdou přímo Matějovi, ne přes nás.
           </p>
         </motion.div>
 
@@ -299,7 +299,7 @@ function EscrowScreen() {
 
         <motion.div {...rise(0.92)} className="mt-3 flex items-center gap-2 rounded-2xl bg-brand/10 px-3 py-2.5">
           <ShieldCheck className="h-4 w-4 text-brand shrink-0" />
-          <p className="text-[10.5px] text-navy-deep leading-snug">Bez přístupu do 72 h ti platbu vrátíme.</p>
+          <p className="text-[10.5px] text-navy-deep leading-snug">Plať jen lidem, kterým věříš.</p>
         </motion.div>
       </div>
       <TabBar active={3} />

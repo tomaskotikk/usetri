@@ -2,11 +2,22 @@ import Link from 'next/link'
 import { ArrowRight, Users } from 'lucide-react'
 import { ServiceIcon } from './illustrations/ServiceIcon'
 import { Mascot } from './illustrations/Mascot'
-import { getPopularServices } from '@/lib/supabase-stub'
 import { pricePerSeat, savingsPercent, services } from '@/types/service'
 
-export async function PopularServices() {
-  const popular = await getPopularServices(7)
+const POPULAR = [
+  'netflix-premium',
+  'spotify-family',
+  'youtube-premium',
+  'disney-plus',
+  'microsoft-365',
+  'google-one',
+  'duolingo',
+]
+
+export function PopularServices() {
+  const popular = POPULAR.map((slug) => services.find((s) => s.slug === slug)).filter(
+    (s): s is (typeof services)[number] => Boolean(s),
+  )
 
   return (
     <section id="skupiny" className="py-24 px-4 bg-white">
@@ -15,7 +26,7 @@ export async function PopularServices() {
           <div>
             <Mascot size={112} mood="search" className="-ml-3 mb-1" />
             <p className="text-xs uppercase tracking-[0.2em] text-brand font-semibold mb-3">
-              Nejžádanější právě teď
+              Oblíbené služby
             </p>
             <h2 className="font-display font-extrabold text-4xl md:text-5xl text-navy-deep tracking-tight">
               Vyber si a přidej se
@@ -35,12 +46,8 @@ export async function PopularServices() {
             <Link
               key={service.slug}
               href={`/predplatna/${service.slug}`}
-              className="surface-card group relative flex flex-col rounded-2xl p-5 hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300"
+              className="surface-card relative flex flex-col rounded-2xl p-5 transition-colors hover:border-navy-deep/20"
             >
-              <span
-                className="glow absolute inset-x-0 -top-16 h-24 opacity-0 group-hover:opacity-30 transition-opacity duration-500"
-                style={{ ['--glow' as string]: service.color }}
-              />
               <div className="relative flex items-start gap-3">
                 <ServiceIcon service={service} size="sm" />
                 <div className="min-w-0 flex-1">
@@ -63,7 +70,7 @@ export async function PopularServices() {
 
               <p className="relative mt-4 pt-3 border-t border-border flex items-center gap-1.5 text-[11px] text-fg-muted">
                 <Users className="h-3.5 w-3.5" />
-                {service.openGroups} otevřených skupin
+                {service.seats} míst v plánu
               </p>
             </Link>
           ))}

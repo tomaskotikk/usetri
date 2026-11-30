@@ -24,12 +24,8 @@ function ServiceCard({ service, index = 0 }: { service: Service; index?: number 
     >
       <Link
         href={`/predplatna/${service.slug}`}
-        className="surface-card group relative flex h-full flex-col rounded-2xl p-5 hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300"
+        className="surface-card group relative flex h-full flex-col rounded-2xl p-5 transition-colors hover:border-navy-deep/20"
       >
-        <span
-          className="glow absolute inset-x-0 -top-16 h-24 opacity-0 group-hover:opacity-30 transition-opacity duration-500"
-          style={{ ['--glow' as string]: service.color }}
-        />
 
         <div className="relative flex items-start gap-3">
           <ServiceIcon service={service} size="sm" />
@@ -54,7 +50,7 @@ function ServiceCard({ service, index = 0 }: { service: Service; index?: number 
 
         <p className="relative mt-4 pt-3 border-t border-border flex items-center gap-1.5 text-[11px] text-fg-muted">
           <Users className="h-3.5 w-3.5" />
-          {service.openGroups} otevřených skupin · {service.seats} míst v plánu
+          {service.seats} míst v plánu
         </p>
       </Link>
     </motion.div>

@@ -1,12 +1,13 @@
 import type { Metadata } from 'next'
-import { BadgeCheck, Database, Landmark, LogOut, Mail, ShieldCheck } from 'lucide-react'
+import { SocialLinksForm } from '@/components/dashboard/SocialLinksForm'
+import { Landmark, LogOut, Mail, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Avatar } from '@/components/dashboard/Sidebar'
 import { PageHeader } from '@/components/dashboard/PageHeader'
 import { MobileProfile } from '@/components/dashboard/MobileProfile'
 import { PayoutAccountForm } from '@/components/dashboard/PayoutAccountForm'
 import { logout } from '@/app/auth/actions'
-import { getMyOffers, requireUser, summarise } from '@/lib/dashboard'
+import { getMyOffers, requireUser, summarise, getSocials } from '@/lib/dashboard'
 import { getPayoutAccount } from '@/lib/payments'
 import { formatCzk } from '@/lib/format'
 
@@ -15,10 +16,11 @@ export const metadata: Metadata = { title: 'Můj účet — Ušetři' }
 export default async function AccountPage() {
   const { supabase, user } = await requireUser()
 
-  const [{ data: profile }, offers, account] = await Promise.all([
+  const [{ data: profile }, offers, account, socials] = await Promise.all([
     supabase.from('profiles').select('full_name, avatar_url, created_at').eq('id', user.id).maybeSingle(),
     getMyOffers(supabase, user.id),
     getPayoutAccount(supabase, user.id),
+    getSocials(supabase, user.id),
   ])
 
   const stats = summarise(offers)
@@ -30,8 +32,6 @@ export default async function AccountPage() {
   const rows = [
     { icon: Mail, label: 'E-mail', value: user.email ?? '—' },
     { icon: ShieldCheck, label: 'Způsob přihlášení', value: user.app_metadata?.provider ?? 'email' },
-    { icon: BadgeCheck, label: 'Profil v databázi', value: profile ? 'propojeno ✓' : 'chybí' },
-    { icon: Database, label: 'ID uživatele', value: user.id, mono: true },
   ]
 
   return (
@@ -45,6 +45,11 @@ export default async function AccountPage() {
           stats={stats}
           account={account?.display ?? null}
         />
+        <section className="mx-auto mt-4 max-w-md rounded-3xl border border-border bg-card p-5">
+          <h2 className="font-display text-lg font-bold tracking-tight text-navy-deep">Kontakty</h2>
+          <p className="mb-4 mt-1 text-sm text-fg-muted">Ať se s tebou lidi můžou spojit.</p>
+          <SocialLinksForm current={socials} />
+        </section>
       </div>
 
       <div className="hidden space-y-6 lg:block">
@@ -60,12 +65,12 @@ export default async function AccountPage() {
           </div>
 
           <dl className="mt-6 divide-y divide-border">
-            {rows.map(({ icon: Icon, label, value, mono }) => (
+            {rows.map(({ icon: Icon, label, value }) => (
               <div key={label} className="flex items-start gap-3 py-3.5">
                 <Icon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
                 <div className="min-w-0">
                   <dt className="text-[11px] uppercase tracking-widest text-fg-muted">{label}</dt>
-                  <dd className={`mt-0.5 break-all text-sm text-navy-deep ${mono ? 'font-mono text-xs' : ''}`}>
+                  <dd className="mt-0.5 break-all text-sm text-navy-deep">
                     {value}
                   </dd>
                 </div>
@@ -84,6 +89,17 @@ export default async function AccountPage() {
           </p>
           <div className="mt-4 max-w-md">
             <PayoutAccountForm current={account?.display} />
+          </div>
+        </section>
+
+        <section className="rounded-3xl border border-border bg-card p-6">
+          <h2 className="font-display text-lg font-bold tracking-tight text-navy-deep">Kontakty</h2>
+          <p className="mt-1 text-sm text-fg-muted">
+            Propoj Instagram, Facebook nebo e-mail, ať se s tebou lidi ze skupin můžou spojit. Stačí vložit
+            odkaz na profil — přezdívku z něj poznáme sami.
+          </p>
+          <div className="mt-4 max-w-md">
+            <SocialLinksForm current={socials} />
           </div>
         </section>
 

@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { Mascot, type MascotMood } from '@/components/illustrations/Mascot'
 
 /**
  * On a phone this is the Expo app's screen header: a 30px title, a 13.5px
@@ -13,16 +14,19 @@ export function PageHeader({
   subtitle,
   action,
   className = '',
+  mascot,
 }: {
   eyebrow: string
   title: React.ReactNode
   subtitle?: string
   action?: { href: string; label: string }
   className?: string
+  /** Phone-only mascot on the right, as on the app's Discover screen. */
+  mascot?: MascotMood
 }) {
   return (
     <header className={`flex-wrap items-end justify-between gap-4 ${className || 'flex'}`}>
-      <div>
+      <div className="min-w-0 flex-1">
         <p className="hidden text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-foreground/70 lg:block">
           {eyebrow}
         </p>
@@ -35,6 +39,12 @@ export function PageHeader({
           </p>
         )}
       </div>
+
+      {mascot && (
+        <div className="shrink-0 self-center lg:hidden">
+          <Mascot size={72} mood={mascot} />
+        </div>
+      )}
 
       {action && (
         <Link

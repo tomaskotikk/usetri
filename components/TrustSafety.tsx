@@ -1,23 +1,23 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { BadgeCheck, KeyRound, Lock, Undo2 } from 'lucide-react'
+import { AlertTriangle, Handshake, KeyRound, QrCode } from 'lucide-react'
 
 const guarantees = [
   {
-    icon: Lock,
-    title: 'Peníze držíme, dokud nemáš přístup',
-    desc: 'Platba jde na vázaný účet. Organizátorovi ji uvolníme až ve chvíli, kdy potvrdíš, že tě do plánu přidal.',
+    icon: Handshake,
+    title: 'Jsme jen prostředník',
+    desc: 'Ušetři pomáhá lidem najít se a domluvit. Peníze nepřijímáme, nedržíme ani nepřeposíláme.',
   },
   {
-    icon: Undo2,
-    title: 'Nedostaneš přístup do 24 hodin? Vracíme vše',
-    desc: 'Bez dohadování a bez poplatku. Peníze putují zpět na kartu, ze které přišly.',
+    icon: QrCode,
+    title: 'Platíš přímo organizátorovi',
+    desc: 'QR platbou ze své banky na účet, který organizátor zadal. Ty a on si potvrdíte, že platba dorazila.',
   },
   {
-    icon: BadgeCheck,
-    title: 'Ověření organizátoři s historií',
-    desc: 'U každé skupiny vidíš hodnocení od členů, jak dlouho běží a kolikrát už proběhla platba.',
+    icon: AlertTriangle,
+    title: 'Za ostatní uživatele neručíme',
+    desc: 'Uživatele neověřujeme a peníze vrátit nemůžeme. Plať jen lidem, kterým věříš, a začni jedním měsícem.',
   },
   {
     icon: KeyRound,
@@ -27,10 +27,10 @@ const guarantees = [
 ]
 
 const flow = [
-  { step: 'Zaplatíš svůj podíl', note: 'kartou přes zabezpečenou bránu' },
-  { step: 'Peníze zůstanou u nás', note: 'organizátor je zatím nevidí' },
-  { step: 'Dostaneš pozvánku', note: 'obvykle do pár minut' },
-  { step: 'Potvrdíš a platba se uvolní', note: 'až teď dostane organizátor peníze' },
+  { step: 'Najdeš skupinu a přidáš se', note: 'nebo založíš vlastní' },
+  { step: 'Organizátor tě pozve do plánu', note: 'oficiální pozvánkou poskytovatele' },
+  { step: 'Zaplatíš QR kódem ze své banky', note: 'přímo organizátorovi, ne nám' },
+  { step: 'Organizátor potvrdí přijetí', note: 'oba vidíte, co je zaplacené' },
 ]
 
 export function TrustSafety() {
@@ -51,13 +51,13 @@ export function TrustSafety() {
             Bezpečnost
           </p>
           <h2 className="font-display font-extrabold text-4xl md:text-5xl tracking-tight leading-[1.05]">
-            Jak chráníme
+            Kdo drží
             <br />
-            tvoje peníze
+            tvoje peníze? Ty.
           </h2>
           <p className="text-white/55 mt-5 max-w-md text-lg">
-            Sdílení předplatného stojí a padá na důvěře mezi cizími lidmi. Tak jsme ji
-            zabudovali rovnou do platby.
+            Ušetři je seznamka pro sdílené předplatné. Platby probíhají napřímo mezi lidmi —
+            proto buď opatrný, komu posíláš peníze.
           </p>
 
           <div className="mt-10 space-y-7">
@@ -89,7 +89,7 @@ export function TrustSafety() {
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
           className="glass-dark rounded-3xl p-8 lg:sticky lg:top-28"
         >
-          <p className="text-xs uppercase tracking-[0.2em] text-white/40 mb-6">Průběh platby</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-white/40 mb-6">Jak to probíhá</p>
 
           <ol className="relative space-y-7 before:absolute before:left-[15px] before:top-3 before:bottom-3 before:w-px before:bg-white/15">
             {flow.map((item, i) => (

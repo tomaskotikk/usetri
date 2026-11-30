@@ -252,7 +252,7 @@ function postSteps(ctx: CanvasRenderingContext2D, a: Assets) {
 
   const steps = [
     ['Najdi skupinu', 'Vyber službu a připoj se k volnému místu.'],
-    ['Zaplať svůj podíl', 'Jednou měsíčně, automaticky z karty.'],
+    ['Zaplať svůj podíl', 'Jednou měsíčně, QR platbou z banky.'],
     ['Používej', 'Vlastní účet, vlastní heslo, vlastní profil.'],
   ]
 
@@ -280,17 +280,17 @@ function postSteps(ctx: CanvasRenderingContext2D, a: Assets) {
 
 function postSafety(ctx: CanvasRenderingContext2D, a: Assets) {
   field(ctx)
-  kicker(ctx, a, 'Bezpečná platba', 200)
+  kicker(ctx, a, 'Přímá platba', 200)
 
   ctx.letterSpacing = '-0.04em'
-  text(ctx, 'Peníze držíme', M, 330, { font: `800 84px ${a.family}`, color: INK })
-  text(ctx, 'v úschově', M, 424, { font: `800 84px ${a.family}`, color: BRAND })
+  text(ctx, 'Platíš přímo', M, 330, { font: `800 84px ${a.family}`, color: INK })
+  text(ctx, 'organizátorovi', M, 424, { font: `800 84px ${a.family}`, color: BRAND })
   ctx.letterSpacing = '0px'
 
   const lines = [
-    'Platbu uvolníme, až potvrdíš přístup.',
-    'Nedorazí do 72 hodin? Vracíme automaticky.',
-    'Zrušíš kdykoliv, bez závazku.',
+    'QR platba přímo z tvé banky.',
+    'Ušetři peníze nepřijímá ani nedrží.',
+    'Bez poplatku za zprostředkování.',
   ]
 
   let y = 550
@@ -393,7 +393,7 @@ Kolik měsíčně necháš za předplatné ty? Napiš do komentářů.
     caption: `Tři kroky, nic víc.
 
 1. Najdeš službu a připojíš se k volnému místu v tarifu.
-2. Platíš svůj podíl jednou měsíčně, automaticky z karty.
+2. Platíš svůj podíl jednou měsíčně přímo organizátorovi, QR kódem z banky.
 3. Používáš. Vlastní účet, vlastní heslo, vlastní profil.
 
 Žádné posílání hesel. Žádné upomínání kamarádů. Žádné trapné zprávy na konci měsíce.
@@ -402,13 +402,13 @@ Kolik měsíčně necháš za předplatné ty? Napiš do komentářů.
   },
   {
     id: 'bezpeci',
-    label: 'Bezpečná platba',
+    label: 'Přímá platba',
     paint: postSafety,
     caption: `Největší obava u sdíleného předplatného: pošlu peníze a přístup nedorazí.
 
-Proto peníze nedrží majitel účtu ani my. Platba čeká v úschově u licencované platební instituce a uvolní se až ve chvíli, kdy potvrdíš, že ti přístup funguje.
+Ušetři je jen místo, kde se lidi najdou. Peníze nepřijímáme ani nepřeposíláme — platíš přímo organizátorovi QR kódem ze své banky.
 
-Nedorazí do 72 hodin? Vracíme automaticky, bez řešení.
+Proto plať jen lidem, kterým věříš, a začni klidně jedním měsícem.
 
 👉 usetri.app`,
   },

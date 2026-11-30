@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { CookieNotice } from "@/components/CookieNotice";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -62,6 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col overflow-x-hidden">
         {children}
         <Toaster />
+        <CookieNotice />
       </body>
     </html>
   );

@@ -13,12 +13,12 @@ const steps = [
   {
     icon: CreditCard,
     title: 'Zaplať svůj podíl',
-    desc: 'Platíš jen svou část, ne celý plán. Žádné vstupní poplatky, žádné závazky na rok.',
+    desc: 'Platíš jen svou část přímo organizátorovi, QR kódem z banky. Ušetři si nic nebere.',
   },
   {
     icon: UserPlus,
     title: 'Organizátor tě přidá',
-    desc: 'Do pár minut ti přijde pozvánka do sdíleného rodinného účtu.',
+    desc: 'Pozve tě do oficiálního rodinného plánu. Neplať, dokud si nejsi jistý, že je to v pořádku.',
   },
   {
     icon: PartyPopper,

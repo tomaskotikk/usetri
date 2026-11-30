@@ -57,7 +57,7 @@ export function CtaBand() {
 
             <p className="flex items-center gap-2 text-sm text-white/45 mt-6">
               <ShieldCheck className="h-4 w-4 text-brand" />
-              Oficiální rodinné plány · GDPR · zabezpečené platby
+              Oficiální rodinné plány · GDPR · platby napřímo mezi lidmi
             </p>
           </div>
 

@@ -8,16 +8,20 @@ const faqs = [
     a: 'Ano. Sdílíš oficiální rodinné a multi-user plány přesně tak, jak to poskytovatelé sami umožňují — žádné cracknuté účty, žádné sdílení hesel po internetu.',
   },
   {
-    q: 'Co když organizátor přestane platit?',
-    a: 'Skupina dostane upozornění hned, jak platba neproběhne. Můžeš si zvolit nového organizátora nebo se přesunout do jiné skupiny — o zaplacený měsíc nepřijdeš.',
-  },
-  {
     q: 'Jak fungují platby?',
-    a: 'Každý člen platí jen svůj podíl, automaticky každý měsíc. V téhle verzi je platební tok ukázkový — reálné platby zatím nejsou napojené.',
+    a: 'Ušetři peníze nepřijímá ani nepřeposílá. Každý člen platí svůj podíl přímo organizátorovi — QR kódem ze své banky na účet, který organizátor zadal. V aplikaci si pak oba označíte, že platba proběhla.',
   },
   {
-    q: 'Můžu kdykoliv odejít?',
-    a: 'Jasně. Žádné závazky na rok, žádné výpovědní lhůty. Odejdeš ke konci zaplaceného období a místo se uvolní dalšímu.',
+    q: 'Ručíte za to, že mi organizátor dá přístup?',
+    a: 'Ne. Jsme jen prostředník, který lidi propojí. Uživatele neověřujeme a peníze vrátit nemůžeme. Plať jen lidem, kterým věříš, začni jedním měsícem a podezřelý účet nahlas na podpoře.',
+  },
+  {
+    q: 'Co když organizátor přestane platit nebo zmizí?',
+    a: 'Domluva je mezi vámi. Když to nefunguje, ze skupiny odejdi a další měsíc už neplať. Případný spor řešíte přímo spolu, Ušetři do něj nevstupuje.',
+  },
+  {
+    q: 'Stojí to něco?',
+    a: 'Ne. Používání Ušetři je zdarma a z plateb mezi vámi si nic nebereme.',
   },
 ]
 
@@ -34,10 +38,10 @@ export function FAQ() {
           </h2>
           <p className="text-fg-muted mt-4">
             Nenašel jsi, co potřebuješ?{' '}
-            <a href="#" className="text-navy-deep font-semibold underline underline-offset-4 decoration-brand">
+            <a href="mailto:podpora@usetri.app" className="text-navy-deep font-semibold underline underline-offset-4 decoration-brand">
               Napiš nám
             </a>
-            , ozveme se do 24 hodin.
+            .
           </p>
         </div>
 

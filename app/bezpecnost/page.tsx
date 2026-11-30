@@ -74,13 +74,11 @@ export default function SafetyPage() {
         </P>
       </Section>
 
-      <Section n={5} title="Co chystáme">
+      <Section n={5} title="Za co neručíme">
         <P>
-          Pracujeme na placení přes platformu přes licencovanou platební instituci. Peníze by pak čekaly
-          v úschově a majiteli se uvolnily až po tom, co potvrdíš, že ti přístup funguje.
-        </P>
-        <P>
-          Dokud to nebude hotové, tuhle ochranu nenabízíme a netvrdíme, že ji máme.
+          Ušetři je jen prostředník, který lidi propojí. Peníze nedržíme, a proto je ani nemůžeme vrátit.
+          Neručíme za přístup ke službě, za platby mezi uživateli, za podvody ani za spory. Úschovu plateb
+          ani vracení peněz nenabízíme.
         </P>
       </Section>
 

@@ -5,6 +5,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { formatAccount, parseCzechAccount, toIban } from '@/lib/czech-account'
+import { parseEmail, parseFacebook, parseInstagram } from '@/lib/social'
 
 export type ActionState = { error?: string; ok?: boolean } | null
 
@@ -30,8 +31,10 @@ export async function createOffer(_: ActionState, formData: FormData): Promise<A
   const note = String(formData.get('note') ?? '').trim()
 
   if (!serviceSlug) return { error: 'Vyber službu, kterou chceš sdílet.' }
-  if (!Number.isInteger(seatsTotal) || seatsTotal < 2 || seatsTotal > 12)
-    return { error: 'Počet míst musí být mezi 2 a 12.' }
+  const { data: service } = await supabase.from('services').select('seats, name, plan').eq('slug', serviceSlug).maybeSingle()
+  if (!service) return { error: 'Tuhle službu v katalogu nemáme.' }
+  if (!Number.isInteger(seatsTotal) || seatsTotal < 2 || seatsTotal > service.seats)
+    return { error: `${service.name} ${service.plan} má nejvýš ${service.seats} míst včetně tebe.` }
   if (!Number.isInteger(pricePerSeat) || pricePerSeat < 1 || pricePerSeat > 5000)
     return { error: 'Cena za místo musí být mezi 1 a 5 000 Kč.' }
   if (note.length > 400) return { error: 'Poznámka může mít nejvýš 400 znaků.' }
@@ -62,7 +65,7 @@ export async function createOffer(_: ActionState, formData: FormData): Promise<A
   if (error || !data) return { error: 'Nabídku se nepodařilo založit. Zkus to prosím znovu.' }
 
   refresh()
-  redirect(`/dashboard/nabidky/${data.id}`)
+  redirect(`/dashboard/nabidky/${data.id}?nova=1`)
 }
 
 export async function joinOffer(groupId: string): Promise<ActionState> {
@@ -145,6 +148,27 @@ export async function updateProfileName(_: ActionState, formData: FormData): Pro
   const { error } = await supabase.from('profiles').update({ full_name: name }).eq('id', user.id)
   if (error) return { error: 'Jméno se nepodařilo uložit.' }
   await supabase.auth.updateUser({ data: { full_name: name } })
+
+  refresh()
+  return { ok: true }
+}
+
+export async function updateSocials(_: ActionState, formData: FormData): Promise<ActionState> {
+  const { supabase, user } = await client()
+  const raw = (key: string) => String(formData.get(key) ?? '').trim()
+
+  const instagram = raw('instagram') ? parseInstagram(raw('instagram')) : null
+  if (raw('instagram') && !instagram) return { error: 'Instagram nepoznáme. Vlož odkaz na profil nebo @přezdívku.' }
+  const facebook = raw('facebook') ? parseFacebook(raw('facebook')) : null
+  if (raw('facebook') && !facebook) return { error: 'Facebook nepoznáme. Vlož odkaz na svůj profil.' }
+  const contactEmail = raw('email') ? parseEmail(raw('email')) : null
+  if (raw('email') && !contactEmail) return { error: 'Tenhle e-mail nevypadá správně.' }
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({ instagram, facebook, contact_email: contactEmail })
+    .eq('id', user.id)
+  if (error) return { error: 'Kontakty se nepodařilo uložit. Zkus to prosím znovu.' }
 
   refresh()
   return { ok: true }

@@ -11,8 +11,6 @@ export const metadata: Metadata = {
 }
 
 export default function CataloguePage() {
-  const totalGroups = services.reduce((sum, s) => sum + s.openGroups, 0)
-
   return (
     <>
       <Navbar />
@@ -34,7 +32,7 @@ export default function CataloguePage() {
           </h1>
           <p className="text-white/60 text-lg mt-5 max-w-xl">
             Od streamovacích služeb přes AI nástroje až po VPN a jazykové aplikace. Vyber si
-            službu a přidej se ke skupině, která má volné místo.
+            službu a po přihlášení najdi skupinu s volným místem — nebo nabídni vlastní.
           </p>
 
           <div className="flex flex-wrap gap-8 mt-10">
@@ -43,8 +41,8 @@ export default function CataloguePage() {
               <p className="text-xs uppercase tracking-widest text-white/50 mt-1">dostupných služeb</p>
             </div>
             <div>
-              <p className="font-mono font-bold text-3xl">{totalGroups}</p>
-              <p className="text-xs uppercase tracking-widest text-white/50 mt-1">otevřených skupin</p>
+              <p className="font-mono font-bold text-3xl">0 Kč</p>
+              <p className="text-xs uppercase tracking-widest text-white/50 mt-1">poplatek za použití</p>
             </div>
             <div>
               <p className="font-mono font-bold text-3xl">{categories.length}</p>

@@ -112,10 +112,10 @@ export function NewOfferForm({ services, payoutAccount }: { services: Service[];
       <div className="space-y-6 rounded-3xl border border-border bg-card p-5 sm:p-6">
         <Field
           label="Kolik míst má plán celkem"
-          hint={`Oficiální plán ${selected.name} pokrývá ${selected.seats} lidí včetně tebe.`}
+          hint={`Oficiální plán ${selected.name} ${selected.plan} pokrývá nejvýš ${selected.seats} lidí včetně tebe — víc nastavit nejde.`}
         >
           <div className="flex flex-wrap gap-2">
-            {Array.from({ length: 11 }, (_, i) => i + 2).map((n) => (
+            {Array.from({ length: Math.max(1, selected.seats - 1) }, (_, i) => i + 2).map((n) => (
               <button
                 key={n}
                 type="button"

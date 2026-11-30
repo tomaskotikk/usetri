@@ -178,7 +178,8 @@ export default function PrivacyPage() {
         </P>
         <P>
           <strong>Nepoužíváme reklamní ani analytické cookies</strong> a nikoho přes web nesledujeme. Kdyby
-          se to změnilo, zeptáme se tě předem.
+          se to změnilo, zeptáme se tě předem. Přehled všech cookies najdeš v{' '}
+          <a href="/cookies" className="underline underline-offset-2">Zásadách cookies</a>.
         </P>
       </Section>
 

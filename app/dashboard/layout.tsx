@@ -1,12 +1,16 @@
 import { MobileNav, MobileTopBar, Sidebar, type DashboardUser } from '@/components/dashboard/Sidebar'
-import { avatarFromSession, requireUser, syncProfileAvatar } from '@/lib/dashboard'
+import { OnboardingTutorial } from '@/components/dashboard/OnboardingTutorial'
+import { avatarFromSession, getSocials, requireUser, syncProfileAvatar } from '@/lib/dashboard'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { supabase, user } = await requireUser()
 
   const meta = user.user_metadata ?? {}
   // So the rest of the app can show this face too, not just the viewer's own corner.
-  await syncProfileAvatar(supabase, user.id, meta)
+  const [, socials] = await Promise.all([
+    syncProfileAvatar(supabase, user.id, meta),
+    getSocials(supabase, user.id),
+  ])
 
   const profile: DashboardUser = {
     name: (meta.full_name as string) || (meta.name as string) || user.email || 'Můj účet',
@@ -33,6 +37,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </div>
 
       <MobileNav />
+      <OnboardingTutorial socials={socials} />
     </div>
   )
 }

@@ -1,44 +1,66 @@
 "use client"
 
-import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { Check, Info, TriangleAlert, X, Loader2 } from "lucide-react"
 
+/** Coloured disc behind each toast icon, so the outcome reads before the text does. */
+const Disc = ({ className, children }: { className: string; children: React.ReactNode }) => (
+  <span className={`grid size-8 place-items-center rounded-full ${className}`}>{children}</span>
+)
+
+/**
+ * App notifications: a card dropping in at the top, like a phone notification,
+ * instead of a faint strip in the corner.
+ */
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
-
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
-      className="toaster group"
+      position="top-center"
+      offset={20}
+      mobileOffset={12}
+      gap={10}
+      duration={4500}
       icons={{
         success: (
-          <CircleCheckIcon className="size-4" />
+          <Disc className="bg-brand text-brand-foreground">
+            <Check className="size-4" strokeWidth={3} />
+          </Disc>
         ),
         info: (
-          <InfoIcon className="size-4" />
+          <Disc className="bg-cyan-accent/20 text-navy-deep">
+            <Info className="size-4" />
+          </Disc>
         ),
         warning: (
-          <TriangleAlertIcon className="size-4" />
+          <Disc className="bg-amber-100 text-amber-700">
+            <TriangleAlert className="size-4" />
+          </Disc>
         ),
         error: (
-          <OctagonXIcon className="size-4" />
+          <Disc className="bg-destructive/15 text-destructive">
+            <X className="size-4" strokeWidth={3} />
+          </Disc>
         ),
         loading: (
-          <Loader2Icon className="size-4 animate-spin" />
+          <Disc className="bg-secondary text-navy-deep">
+            <Loader2 className="size-4 animate-spin" />
+          </Disc>
         ),
       }}
-      style={
-        {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
-        } as React.CSSProperties
-      }
       toastOptions={{
+        unstyled: true,
         classNames: {
-          toast: "cn-toast",
+          toast:
+            "flex w-full items-center gap-3 rounded-2xl border border-border bg-white/95 px-4 py-3.5 shadow-[0_18px_40px_-12px_rgba(5,11,26,0.35)] backdrop-blur-xl sm:w-[380px]",
+          icon: "shrink-0 !m-0 !size-8",
+          content: "min-w-0 flex-1",
+          title: "text-[14.5px] font-semibold leading-snug text-navy-deep",
+          description: "mt-0.5 text-[13px] leading-snug text-fg-muted",
+          actionButton:
+            "shrink-0 rounded-lg bg-navy-deep px-3 py-1.5 text-[12.5px] font-semibold text-white",
+          success: "border-l-4 border-l-brand",
+          error: "border-l-4 border-l-destructive",
+          warning: "border-l-4 border-l-amber-400",
         },
       }}
       {...props}

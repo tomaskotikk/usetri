@@ -1,4 +1,9 @@
 import type { Metadata } from 'next'
+import { hasSocials } from '@/lib/social'
+import { CreatedCelebration } from '@/components/dashboard/CreatedCelebration'
+import { Suspense } from 'react'
+import { ContactButtons } from '@/components/dashboard/ContactButtons'
+import { ScamWarning } from '@/components/dashboard/ScamWarning'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft, CalendarDays, Crown, Info, Landmark, Lock, Users } from 'lucide-react'
@@ -17,7 +22,7 @@ import { ShareInviteButton } from '@/components/invite/ShareInviteButton'
 import { MemberPaymentControls } from '@/components/dashboard/PaymentActions'
 import { PaymentStatusBadge } from '@/components/dashboard/PaymentStatusBadge'
 import { PayoutAccountForm } from '@/components/dashboard/PayoutAccountForm'
-import { getMembers, getOffer, requireUser } from '@/lib/dashboard'
+import { getMembers, getOffer, getSocials, requireUser } from '@/lib/dashboard'
 import { getPaymentView } from '@/lib/payments'
 import { formatCzk, formatSince } from '@/lib/format'
 
@@ -30,9 +35,10 @@ export default async function OfferDetailPage({ params }: { params: Promise<{ id
   const offer = await getOffer(supabase, user.id, id)
   if (!offer) notFound()
 
-  const [members, payments] = await Promise.all([
+  const [members, payments, ownerSocials] = await Promise.all([
     getMembers(supabase, offer.id),
     getPaymentView(supabase, user.id, offer),
+    getSocials(supabase, offer.owner.id),
   ])
   const me = members.find((m) => m.userId === user.id)
   const myName = me && me.name !== 'Anonymní člen' ? me.name : ''
@@ -113,6 +119,31 @@ export default async function OfferDetailPage({ params }: { params: Promise<{ id
           )}
         </div>
       </section>
+
+      {!isOwner && (
+        <section className="rounded-3xl border border-border bg-card p-5 sm:p-6">
+          <h2 className="font-display text-lg font-bold tracking-tight text-navy-deep">
+            Spoj se s {offer.owner.name}
+          </h2>
+          <p className="mb-4 mt-1 text-sm text-fg-muted">Domluvte se na pozvánce do plánu ještě před platbou.</p>
+          <ContactButtons socials={ownerSocials} name={offer.owner.name} />
+        </section>
+      )}
+
+      {isOwner && (
+        <Suspense>
+          <CreatedCelebration
+            groupId={offer.id}
+            serviceName={offer.service.name}
+            pricePerSeat={offer.pricePerSeat}
+            fullPrice={offer.service.fullPrice}
+            freeSeats={free}
+            hasContacts={hasSocials(ownerSocials)}
+          />
+        </Suspense>
+      )}
+
+      <ScamWarning variant={isOwner ? 'owner' : 'member'} />
 
       {isOwner && !payments.account && (
         <section className="rounded-3xl border-2 border-brand/40 bg-card p-5 sm:p-6">

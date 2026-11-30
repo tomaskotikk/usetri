@@ -40,8 +40,14 @@ export default function TermsPage() {
           <LI>neprodává předplatné ani místa v tarifech,</LI>
           <LI>nezakládá ani nespravuje účty u poskytovatelů služeb,</LI>
           <LI>nezprostředkovává hesla ani přihlašovací údaje,</LI>
-          <LI>není stranou dohody mezi zakladatelem skupiny a jejími členy.</LI>
+          <LI>není stranou dohody mezi zakladatelem skupiny a jejími členy,</LI>
+          <LI>nepřijímá, nedrží ani nepřeposílá peníze mezi uživateli,</LI>
+          <LI>neověřuje totožnost ani spolehlivost uživatelů.</LI>
         </UL>
+        <P>
+          Ušetři je tedy pouze <strong>zprostředkovatel kontaktu</strong> mezi lidmi, kteří se chtějí
+          domluvit na sdílení. Používání je zdarma.
+        </P>
       </Section>
 
       <Section n={3} title="Účet">
@@ -51,7 +57,7 @@ export default function TermsPage() {
         </P>
         <P>
           Účet je osobní a nepřevoditelný. Kdykoliv ho můžeš zrušit; provozovatel ho může zrušit v případech
-          uvedených v článku 8.
+          uvedených v článku 9.
         </P>
       </Section>
 
@@ -114,7 +120,27 @@ export default function TermsPage() {
         </UL>
       </Section>
 
-      <Section n={8} title="Omezení odpovědnosti">
+      <Section n={8} title="Podvody a rizika">
+        <Callout>
+          Provozovatel <strong>neručí</strong> za to, že ti jiný uživatel poskytne přístup, zaplatí, vrátí
+          peníze nebo dodrží domluvu. Neručí ani za ztrátu peněz způsobenou podvodem jiného uživatele.
+          Peníze, které pošleš jinému uživateli, ti provozovatel nemůže vrátit.
+        </Callout>
+        <P>Abys snížil riziko, doporučujeme:</P>
+        <UL>
+          <LI>platit až ve chvíli, kdy ti přístup do rodinného plánu skutečně funguje,</LI>
+          <LI>začít platbou na jeden měsíc, ne na rok dopředu,</LI>
+          <LI>nikdy nikomu neposílat svoje heslo, kód z SMS ani údaje z platební karty,</LI>
+          <LI>neplatit mimo dohodnutý účet a nereagovat na nátlak („zaplať hned, jinak místo propadne“).</LI>
+        </UL>
+        <P>
+          Podezřelého uživatele nahlas na <strong>{OPERATOR.email}</strong>. Provozovatel může jeho účet
+          omezit nebo zrušit, ale nemá povinnost spor vyřešit ani škodu nahradit. Při podvodu se obrať na
+          svou banku a Policii ČR.
+        </P>
+      </Section>
+
+      <Section n={9} title="Omezení odpovědnosti">
         <P>
           Službu poskytujeme tak, jak je. Snažíme se, aby fungovala, ale nezaručujeme nepřetržitý provoz
           ani to, že v ní najdeš skupinu.
@@ -130,14 +156,14 @@ export default function TermsPage() {
         </P>
       </Section>
 
-      <Section n={9} title="Změny podmínek">
+      <Section n={10} title="Změny podmínek">
         <P>
           Podmínky můžeme změnit. O podstatné změně dáme vědět e-mailem nebo v aplikaci nejméně 14 dní
           předem. Pokud se změnou nesouhlasíš, můžeš do té doby účet zrušit.
         </P>
       </Section>
 
-      <Section n={10} title="Rozhodné právo a spory">
+      <Section n={11} title="Rozhodné právo a spory">
         <P>
           Vztah mezi tebou a provozovatelem se řídí právem České republiky. Spory rozhodují české soudy.
         </P>

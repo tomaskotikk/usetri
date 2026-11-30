@@ -1,10 +1,16 @@
 import { ShieldCheck } from 'lucide-react'
 import { AnimatedNumber } from './AnimatedNumber'
+import { savingsPercent, services } from '@/types/service'
 
 const stats = [
-  { value: 2400, suffix: '+', label: 'aktivních skupin' },
-  { value: 62, suffix: ' %', label: 'průměrná úspora', accent: true },
-  { value: 0, suffix: ' Kč', label: 'poplatek za vstup' },
+  { value: services.length, suffix: '', label: 'služeb v katalogu' },
+  {
+    value: Math.round(services.reduce((sum, s) => sum + savingsPercent(s), 0) / services.length),
+    suffix: ' %',
+    label: 'průměrná úspora dle ceníků',
+    accent: true,
+  },
+  { value: 0, suffix: ' Kč', label: 'poplatek za použití' },
 ]
 
 export function StatsBand() {

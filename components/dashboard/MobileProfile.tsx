@@ -1,7 +1,8 @@
 'use client'
 import { useActionState, useState } from 'react'
 import Link from 'next/link'
-import { ChevronRight, CircleHelp, CreditCard, FileText, Loader2, LogOut, Pencil, Shield } from 'lucide-react'
+import { ChevronRight, CircleHelp, Cookie, CreditCard, FileText, Loader2, LogOut, Pencil, Shield, ShieldAlert } from 'lucide-react'
+import { OPEN_TUTORIAL_EVENT } from './OnboardingTutorial'
 import { toast } from 'sonner'
 import { logout } from '@/app/auth/actions'
 import { updateProfileName, type ActionState } from '@/app/dashboard/actions'
@@ -134,9 +135,15 @@ export function MobileProfile({
       </Group>
 
       <Group title="Nastavení">
-        <Row icon={CircleHelp} label="Jak to funguje" href="/#jak-to-funguje" />
+        <Row
+          icon={CircleHelp}
+          label="Návod a upozornění"
+          onClick={() => window.dispatchEvent(new Event(OPEN_TUTORIAL_EVENT))}
+        />
+        <Row icon={ShieldAlert} label="Bezpečnost a platby" href="/bezpecnost" divided />
         <Row icon={FileText} label="Podmínky použití" href="/podminky" divided />
         <Row icon={Shield} label="Ochrana osobních údajů" href="/ochrana-osobnich-udaju" divided />
+        <Row icon={Cookie} label="Zásady cookies" href="/cookies" divided />
       </Group>
 
       <Group title="Účet">

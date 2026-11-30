@@ -1,5 +1,4 @@
 'use client'
-import Image from 'next/image'
 import Link from 'next/link'
 import {
   motion,
@@ -9,7 +8,7 @@ import {
   useTransform,
   type Variants,
 } from 'framer-motion'
-import { ArrowRight, Hand, ShieldCheck, Star } from 'lucide-react'
+import { ArrowRight, Hand, ShieldCheck } from 'lucide-react'
 import { Backdrop } from './Backdrop'
 import { Mascot } from './illustrations/Mascot'
 import { GlobeCanvas } from './illustrations/GlobeCanvas'
@@ -39,12 +38,6 @@ const railServices = [
   providerMeta.disney,
   providerMeta.youtube,
   providerMeta.adobe,
-]
-
-const faces = [
-  'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=80&h=80&fit=crop',
-  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop',
-  'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop',
 ]
 
 export function Hero() {
@@ -136,29 +129,6 @@ export function Hero() {
             >
               Najít skupinu
             </Link>
-          </motion.div>
-
-          <motion.div variants={riseIn} className="mt-10 flex items-center gap-4">
-            <div className="flex -space-x-3">
-              {faces.map((src, i) => (
-                <div key={i} className="relative h-10 w-10 rounded-full ring-2 ring-navy-deep overflow-hidden">
-                  <Image src={src} alt="" fill className="object-cover" />
-                </div>
-              ))}
-              <div className="h-10 w-10 rounded-full ring-2 ring-navy-deep bg-brand text-brand-foreground grid place-items-center text-[11px] font-bold font-mono">
-                +2k
-              </div>
-            </div>
-            <div>
-              <div className="flex gap-0.5 text-brand">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-3.5 w-3.5 fill-current" />
-                ))}
-              </div>
-              <p className="text-[13px] sm:text-sm text-white/60 mt-0.5 max-w-[22ch] sm:max-w-none">
-                2 400+ lidí už si rozdělilo předplatné
-              </p>
-            </div>
           </motion.div>
         </motion.div>
 

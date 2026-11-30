@@ -36,13 +36,13 @@ export default function PostsPage() {
               projdi znovu.
             </li>
             <li>
-              Pořadí, které dává smysl: <strong>Cenový šok → Ceník → Jak to funguje → Bezpečná
+              Pořadí, které dává smysl: <strong>Cenový šok → Ceník → Jak to funguje → Přímá
               platba → Výzva k akci</strong>. První tři vysvětlují, poslední dva odbourávají
               námitky.
             </li>
             <li>
-              Příspěvek <strong>Bezpečná platba</strong> mluví o úschově. Nahraj ho až ve chvíli,
-              kdy escrow přes Stripe Connect skutečně běží.
+              Příspěvek <strong>Přímá platba</strong> odpovídá realitě: Ušetři peníze nepřijímá,
+              lidi si platí napřímo. Nikde neslibuj úschovu ani vracení peněz.
             </li>
             <li>
               V popisku u <strong>Spotify a YouTube</strong> je poznámka o podmínce jedné

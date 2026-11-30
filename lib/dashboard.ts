@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import type { GlyphKey, Service } from '@/types/service'
 import type { ProfileRow, ServiceRow } from '@/types/database'
+import type { Socials } from './social'
 
 const GLYPHS: GlyphKey[] = ['spotify', 'netflix', 'disney', 'youtube', 'adobe']
 
@@ -16,7 +17,6 @@ export function toService(row: ServiceRow): Service {
     color: row.color,
     fullPrice: row.full_price,
     seats: row.seats,
-    openGroups: 0,
     glyph: GLYPHS.includes(row.glyph as GlyphKey) ? (row.glyph as GlyphKey) : undefined,
   }
 }
@@ -329,4 +329,18 @@ export async function getProfile(
     freeSeats: offers.reduce((sum, o) => sum + Math.max(0, o.seatsTotal - o.seatsTaken), 0),
     offers,
   }
+}
+
+/**
+ * Someone's contact links. Its own query so a missing column (migration not yet
+ * applied) only hides the links instead of breaking the whole page.
+ */
+export async function getSocials(supabase: Supabase, userId: string): Promise<Socials> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('instagram, facebook, contact_email')
+    .eq('id', userId)
+    .maybeSingle()
+  if (error || !data) return { instagram: null, facebook: null, contactEmail: null }
+  return { instagram: data.instagram, facebook: data.facebook, contactEmail: data.contact_email }
 }
