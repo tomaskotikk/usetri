@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { FEET_RATIO, Mascot } from '../illustrations/Mascot'
 import { Wordmark } from '../brand/marks'
 import { AdPhone } from './AdPhone'
-import { beats, type Beat } from './beats'
+import type { Beat } from './beats'
 
 export type AdFormat = '16:9' | '9:16'
 
@@ -169,7 +169,7 @@ function Outro({ format }: { format: AdFormat }) {
 }
 
 /** Six pills that fill as the loop runs, so a viewer can feel the length. */
-function BeatTrack({ index, progress }: { index: number; progress: number }) {
+function BeatTrack({ beats, index, progress }: { beats: Beat[]; index: number; progress: number }) {
   return (
     <div className="flex gap-2.5">
       {beats.map((b, i) => (
@@ -184,7 +184,17 @@ function BeatTrack({ index, progress }: { index: number; progress: number }) {
   )
 }
 
-export function AdScene({ index, progress, format }: { index: number; progress: number; format: AdFormat }) {
+export function AdScene({
+  beats,
+  index,
+  progress,
+  format,
+}: {
+  beats: Beat[]
+  index: number
+  progress: number
+  format: AdFormat
+}) {
   const beat = beats[index]
   const canvas = CANVAS[format]
   const wide = format === '16:9'
@@ -261,7 +271,7 @@ export function AdScene({ index, progress, format }: { index: number; progress: 
               {mascot}
             </div>
             <div className="absolute bottom-[54px] left-1/2 -translate-x-1/2">
-              <BeatTrack index={index} progress={progress} />
+              <BeatTrack beats={beats} index={index} progress={progress} />
             </div>
           </>
         )}
@@ -297,7 +307,7 @@ export function AdScene({ index, progress, format }: { index: number; progress: 
             {mascot}
           </div>
           <div className="absolute left-[70px] bottom-[30px]">
-            <BeatTrack index={index} progress={progress} />
+            <BeatTrack beats={beats} index={index} progress={progress} />
           </div>
         </>
       )}

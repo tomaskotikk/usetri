@@ -1,13 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { Maximize2, Monitor, Pause, Play, RotateCcw, Smartphone, Volume2, VolumeX } from 'lucide-react'
+import { Download, Loader2, Maximize2, Monitor, Pause, Play, RotateCcw, Smartphone, Volume2, VolumeX } from 'lucide-react'
 import { AdScene, CANVAS, type AdFormat } from './AdScene'
-import { beatAt, totalMs } from './beats'
+import { VIDEOS, beatAt, totalMsOf, videoById } from './beats'
 import { AdAudio } from './audio'
+import { canRecord, captureThisTab, recordStage, saveBlob } from './recorder'
 
 /** Pushing state at 60fps would re-render the whole scene every frame for nothing. */
 const TICK_MS = 50
+
+const noopSubscribe = () => () => {}
 
 const subscribeViewport = (onChange: () => void) => {
   window.addEventListener('resize', onChange)
@@ -28,18 +31,27 @@ export function AdStage({
   native = false,
   sound = false,
   initialFormat = '16:9',
+  initialVideo,
 }: {
   clean?: boolean
   native?: boolean
   sound?: boolean
   initialFormat?: AdFormat
+  initialVideo?: string
 }) {
   const [format, setFormat] = useState<AdFormat>(initialFormat)
+  const [videoId, setVideoId] = useState(videoById(initialVideo).id)
+  const video = videoById(videoId)
+  const totalMs = totalMsOf(video.beats)
   const [playing, setPlaying] = useState(true)
   const [elapsed, setElapsed] = useState(0)
   const [chrome, setChrome] = useState(!clean)
   const [nativeScale, setNativeScale] = useState(native)
   const [soundOn, setSoundOn] = useState(false)
+  const [rec, setRec] = useState<'idle' | 'rec' | 'saving'>('idle')
+  const [recError, setRecError] = useState<string | null>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const recordable = useSyncExternalStore(noopSubscribe, canRecord, () => false)
 
   const accumulated = useRef(0)
   const lastFrame = useRef<number | null>(null)
@@ -50,7 +62,7 @@ export function AdStage({
   const viewport = useViewport()
   const canvas = CANVAS[format]
   const scale = nativeScale ? 1 : Math.min(viewport.w / canvas.w, viewport.h / canvas.h)
-  const { index, progress } = beatAt(elapsed)
+  const { index, progress } = beatAt(video.beats, elapsed)
 
   useEffect(() => {
     if (!playing) {
@@ -81,7 +93,7 @@ export function AdStage({
     lastCued.current = -1
     audio.current?.resetMusic()
     setElapsed(0)
-  }, [])
+  }, [setElapsed])
 
   /** Audio can only start from a user gesture, so this always runs from a click or key. */
   const toggleSound = useCallback(async () => {
@@ -96,7 +108,7 @@ export function AdStage({
     audio.current.startMusic()
     lastCued.current = -1
     setSoundOn(true)
-  }, [soundOn])
+  }, [soundOn, setSoundOn])
 
   useEffect(() => () => audio.current?.close(), [])
 
@@ -105,8 +117,8 @@ export function AdStage({
     if (!soundOn || !playing) return
     if (lastCued.current === index) return
     lastCued.current = index
-    audio.current?.cue(index)
-  }, [index, soundOn, playing])
+    audio.current?.cue(video.beats[index].screen)
+  }, [index, soundOn, playing, video])
 
   useEffect(() => {
     if (!soundOn) return
@@ -137,6 +149,54 @@ export function AdStage({
     return () => window.removeEventListener('keydown', onKey)
   }, [restart, pickFormat, toggleSound, format])
 
+  /**
+   * One full loop of the chosen video, recorded from this tab and saved as a file
+   * at the exact export size of the chosen format.
+   */
+  const download = async () => {
+    if (rec !== 'idle' || !stageRef.current) return
+    setRecError(null)
+    let tab: MediaStream
+    try {
+      tab = await captureThisTab()
+    } catch {
+      setRecError('Nahrávání zrušeno. V dialogu vyber „Tato karta“.')
+      return
+    }
+
+    setChrome(false)
+    setPlaying(true)
+    setRec('rec')
+    // Two frames for the bar to vanish before the first frame is taken.
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+
+    const recording = recordStage({
+      tab,
+      stage: stageRef.current,
+      width: canvas.w,
+      height: canvas.h,
+      audio: soundOn ? audio.current?.stream : null,
+    })
+    restart()
+
+    // Stop after one loop, or earlier if the user ends sharing from the browser bar.
+    const timer = window.setTimeout(recording.stop, totalMs + 200)
+    tab.getVideoTracks()[0]?.addEventListener('ended', () => {
+      window.clearTimeout(timer)
+      recording.stop()
+    })
+
+    const { blob, sharpness } = await recording.done
+    setRec('saving')
+    saveBlob(blob, `usetri-${video.id}-${format === '16:9' ? '1920x1080' : '1080x1920'}.mp4`)
+    if (sharpness < 0.9)
+      setRecError(
+        `Video se nahrálo jen v ${Math.round(sharpness * 100)} % ostrosti. Dej prohlížeč na celou obrazovku (F11) a stáhni znovu.`,
+      )
+    setRec('idle')
+    setChrome(true)
+  }
+
   const tab = (value: AdFormat, Icon: typeof Monitor, label: string, title: string) => (
     <button
       onClick={() => pickFormat(value)}
@@ -154,7 +214,7 @@ export function AdStage({
 
   return (
     <div className="h-full w-full grid place-items-center overflow-auto">
-      <div style={{ width: canvas.w * scale, height: canvas.h * scale }} className="relative shrink-0">
+      <div ref={stageRef} style={{ width: canvas.w * scale, height: canvas.h * scale }} className="relative shrink-0">
         <div
           style={{
             width: canvas.w,
@@ -164,7 +224,7 @@ export function AdStage({
           }}
           className="absolute top-0 left-0"
         >
-          <AdScene index={index} progress={progress} format={format} />
+          <AdScene key={video.id} beats={video.beats} index={index} progress={progress} format={format} />
         </div>
       </div>
 
@@ -187,6 +247,22 @@ export function AdStage({
 
           <span className="mx-1 h-6 w-px bg-white/15" />
 
+          {VIDEOS.map((v) => (
+            <button
+              key={v.id}
+              onClick={() => {
+                setVideoId(v.id)
+                restart()
+              }}
+              title={v.note}
+              className={`rounded-lg px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                v.id === video.id ? 'bg-white text-[#050b1a]' : 'bg-white/10 hover:bg-white/20'
+              }`}
+            >
+              {v.label}
+            </button>
+          ))}
+          <span className="mx-1 h-5 w-px bg-white/15" />
           {tab('16:9', Monitor, '16:9', 'YouTube, web, X')}
           {tab('9:16', Smartphone, '9:16', 'Reels, TikTok, Stories')}
 
@@ -212,10 +288,30 @@ export function AdStage({
             <Maximize2 className="h-4 w-4" />
           </button>
 
+          <span className="mx-1 h-6 w-px bg-white/15" />
+
+          {recordable && (
+            <button
+              onClick={() => void download()}
+              disabled={rec !== 'idle'}
+              className="flex h-9 items-center gap-1.5 rounded-xl bg-[#00d99a] px-3 text-[12px] font-bold text-[#00251a] transition hover:bg-[#7cf3ce] disabled:opacity-60"
+              title={`Nahraje jednu smyčku a stáhne ${canvas.w}×${canvas.h}${soundOn ? ' se zvukem' : ' bez zvuku (zapni M)'}`}
+            >
+              {rec === 'idle' ? <Download className="h-4 w-4" /> : <Loader2 className="h-4 w-4 animate-spin" />}
+              {rec === 'idle' ? 'Stáhnout MP4' : 'Nahrávám…'}
+            </button>
+          )}
+
           <span className="px-2.5 font-mono text-[11px] text-white/55 tabular-nums">
             {((elapsed % totalMs) / 1000).toFixed(1)}s / {(totalMs / 1000).toFixed(1)}s · {Math.round(scale * 100)} %
           </span>
           <span className="pr-1.5 text-[11px] text-white/35">C skryje lištu</span>
+        </div>
+      )}
+
+      {recError && chrome && (
+        <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 rounded-xl bg-[#11151d]/95 border border-white/10 px-4 py-2.5 text-[13px] text-white">
+          {recError}
         </div>
       )}
 

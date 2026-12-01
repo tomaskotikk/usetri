@@ -2,7 +2,7 @@
 import { TutorialLink } from './OnboardingTutorial'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Compass, Home, LayoutDashboard, LogOut, Plus, PlusCircle, UserRound, Users } from 'lucide-react'
+import { BarChart3, Compass, Home, LayoutDashboard, LogOut, Plus, PlusCircle, UserRound, Users } from 'lucide-react'
 import { GlobeCanvas } from '@/components/illustrations/GlobeCanvas'
 import { Mascot } from '@/components/illustrations/Mascot'
 import { logout } from '@/app/auth/actions'
@@ -28,7 +28,7 @@ function useActive() {
   return (href: string) => (href === '/dashboard' ? pathname === href : pathname.startsWith(href))
 }
 
-export type DashboardUser = { name: string; email: string; avatar: string | null }
+export type DashboardUser = { name: string; email: string; avatar: string | null; isAdmin?: boolean }
 
 export function Sidebar({ user }: { user: DashboardUser }) {
   const isActive = useActive()
@@ -81,6 +81,16 @@ export function Sidebar({ user }: { user: DashboardUser }) {
             </Link>
           )
         })}
+        {user.isAdmin && (
+          <Link
+            href="/dashboard/admin"
+            className={`mt-3 flex items-center gap-3 rounded-xl border border-brand/30 px-3.5 py-2.5 text-sm font-semibold transition-colors ${
+              isActive('/dashboard/admin') ? 'bg-brand text-brand-foreground' : 'text-brand hover:bg-white/[0.06]'
+            }`}
+          >
+            <BarChart3 className="h-[18px] w-[18px]" /> Admin
+          </Link>
+        )}
       </nav>
 
       <div className="mt-auto p-3">

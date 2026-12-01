@@ -7,6 +7,21 @@
  * mute it here and drop a licensed track in the video editor instead.
  */
 
+import type { ScreenKey } from './beats'
+
+/** Which sound family each phone screen gets. */
+const CUE: Record<ScreenKey, number> = {
+  home: 0,
+  catalog: 1,
+  create: 1,
+  contacts: 1,
+  escrow: 2,
+  rules: 2,
+  payment: 3,
+  savings: 4,
+  brand: 5,
+}
+
 const BPM = 112
 const STEP = 60 / BPM / 4 // one sixteenth note, in seconds
 
@@ -27,6 +42,8 @@ export class AdAudio {
   private music: GainNode
   private sfx: GainNode
   private noise: AudioBuffer | null = null
+  /** Same mix as the speakers, as a stream the video recorder can take. */
+  private tap: MediaStreamAudioDestinationNode
 
   private scheduler: number | null = null
   private nextStepTime = 0
@@ -54,6 +71,12 @@ export class AdAudio {
     this.sfx.connect(this.master)
     this.master.connect(comp)
     comp.connect(this.ctx.destination)
+    this.tap = this.ctx.createMediaStreamDestination()
+    comp.connect(this.tap)
+  }
+
+  get stream() {
+    return this.tap.stream
   }
 
   /** Browsers only let audio start from a user gesture. */
@@ -203,8 +226,9 @@ export class AdAudio {
   }
 
   /** Fires the sound design for one beat of the ad. */
-  cue(index: number) {
+  cue(screen: ScreenKey) {
     const t = this.now + 0.02
+    const index = CUE[screen]
 
     switch (index) {
       case 0: // opening — subscriptions piling up

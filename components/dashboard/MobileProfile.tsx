@@ -1,7 +1,7 @@
 'use client'
 import { useActionState, useState } from 'react'
 import Link from 'next/link'
-import { ChevronRight, CircleHelp, Cookie, CreditCard, FileText, Loader2, LogOut, Pencil, Shield, ShieldAlert } from 'lucide-react'
+import { BarChart3, ChevronRight, CircleHelp, Cookie, CreditCard, FileText, Loader2, LogOut, Pencil, Shield, ShieldAlert } from 'lucide-react'
 import { OPEN_TUTORIAL_EVENT } from './OnboardingTutorial'
 import { toast } from 'sonner'
 import { logout } from '@/app/auth/actions'
@@ -21,12 +21,14 @@ export function MobileProfile({
   avatar,
   stats,
   account,
+  isAdmin = false,
 }: {
   name: string
   email: string
   avatar: string | null
   stats: { groups: number; monthly: number; saved: number }
   account: string | null
+  isAdmin?: boolean
 }) {
   const [editingName, setEditingName] = useState(false)
   const [editingAccount, setEditingAccount] = useState(false)
@@ -135,6 +137,7 @@ export function MobileProfile({
       </Group>
 
       <Group title="Nastavení">
+        {isAdmin && <Row icon={BarChart3} label="Admin panel" href="/dashboard/admin" />}
         <Row
           icon={CircleHelp}
           label="Návod a upozornění"

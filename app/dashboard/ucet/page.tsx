@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { isAdmin } from '@/lib/admin'
 import { SocialLinksForm } from '@/components/dashboard/SocialLinksForm'
 import { Landmark, LogOut, Mail, ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -16,11 +17,12 @@ export const metadata: Metadata = { title: 'Můj účet — Ušetři' }
 export default async function AccountPage() {
   const { supabase, user } = await requireUser()
 
-  const [{ data: profile }, offers, account, socials] = await Promise.all([
+  const [{ data: profile }, offers, account, socials, admin] = await Promise.all([
     supabase.from('profiles').select('full_name, avatar_url, created_at').eq('id', user.id).maybeSingle(),
     getMyOffers(supabase, user.id),
     getPayoutAccount(supabase, user.id),
     getSocials(supabase, user.id),
+    isAdmin(supabase),
   ])
 
   const stats = summarise(offers)
@@ -44,6 +46,7 @@ export default async function AccountPage() {
           avatar={avatar}
           stats={stats}
           account={account?.display ?? null}
+          isAdmin={admin}
         />
         <section className="mx-auto mt-4 max-w-md rounded-3xl border border-border bg-card p-5">
           <h2 className="font-display text-lg font-bold tracking-tight text-navy-deep">Kontakty</h2>

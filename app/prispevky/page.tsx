@@ -41,6 +41,14 @@ export default function PostsPage() {
               námitky.
             </li>
             <li>
+              Druhá vlna, mezi ně: <strong>POV → Účtenka → A nebo B → Označ kámoše → Co s
+              penězi</strong>. Ty jsou na dosah a komentáře — odpovídej na každý v první hodině.
+            </li>
+            <li>
+              Videa jsou na <strong>/reklama</strong> — tři: Úvod, Založ nabídku, Bezpečně. Pro Reels
+              vyber 9:16 a klikni na <strong>Stáhnout MP4</strong> (v Chromu, se zvukem zapni M).
+            </li>
+            <li>
               Příspěvek <strong>Přímá platba</strong> odpovídá realitě: Ušetři peníze nepřijímá,
               lidi si platí napřímo. Nikde neslibuj úschovu ani vracení peněz.
             </li>

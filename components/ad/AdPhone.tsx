@@ -1,7 +1,8 @@
 'use client'
 
 import { AnimatePresence, motion } from 'framer-motion'
-import { Bell, Check, Clock, Home, Lock, PlusCircle, Search, ShieldCheck, User, Users } from 'lucide-react'
+import { AlertTriangle, AtSign, Bell, Check, Clock, Home, Lock, Mail, PlusCircle, Search, ShieldCheck, User, Users } from 'lucide-react'
+import { FacebookGlyph, InstagramGlyph } from '../illustrations/SocialGlyphs'
 import { AnimatedNumber } from '../AnimatedNumber'
 import { providerMeta } from '../illustrations/BrandGlyphs'
 import type { GlyphKey } from '@/types/service'
@@ -310,7 +311,7 @@ function EscrowScreen() {
 function PaymentScreen() {
   const rows: [string, string][] = [
     ['Spotify Family — tvůj podíl', '50 Kč'],
-    ['Poplatek Ušetři', '2 Kč'],
+    ['Poplatek Ušetři', '0 Kč'],
     ['Další platba', '12. 10.'],
   ]
 
@@ -330,7 +331,7 @@ function PaymentScreen() {
         </span>
         <div className="min-w-0">
           <p className="text-[10px] uppercase tracking-wider text-white/50">Ušetři</p>
-          <p className="text-[11px] font-medium truncate">Platba 50 Kč proběhla v pořádku</p>
+          <p className="text-[11px] font-medium truncate">Matěj potvrdil tvou platbu 50 Kč</p>
         </div>
       </motion.div>
 
@@ -362,7 +363,7 @@ function PaymentScreen() {
 
         <motion.div {...rise(0.44)} className="text-center mt-4">
           <p className="font-display text-[19px] font-extrabold text-navy-deep tracking-tight">Zaplaceno</p>
-          <p className="text-[11px] text-fg-muted mt-1">Automaticky, každý měsíc.</p>
+          <p className="text-[11px] text-fg-muted mt-1">Potvrdil organizátor skupiny.</p>
         </motion.div>
 
         <motion.div
@@ -469,7 +470,178 @@ function BrandScreen() {
   )
 }
 
+/** New offer: the seat picker stops at what the plan really covers. */
+function CreateScreen() {
+  const meta = providerMeta.spotify
+  const Glyph = meta.Glyph
+  return (
+    <>
+      <StatusBar />
+      <AppBar />
+      <div className="px-5">
+        <motion.p {...rise(0.05)} className="mt-4 font-display text-[19px] font-extrabold tracking-tight text-navy-deep">
+          Nabídni místo
+        </motion.p>
+
+        <motion.div {...rise(0.15)} className="mt-3 flex items-center gap-3 rounded-[18px] border border-border/70 bg-white p-3">
+          <span
+            className="grid h-9 w-9 place-items-center rounded-xl"
+            style={{ backgroundColor: `color-mix(in srgb, ${meta.color} 14%, white)`, color: meta.color }}
+          >
+            <Glyph className="h-4.5 w-4.5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12.5px] font-bold text-navy-deep">Spotify</p>
+            <p className="text-[10.5px] text-fg-muted">Family · nejvýš 6 lidí</p>
+          </div>
+          <Check className="h-4 w-4 text-brand" strokeWidth={3} />
+        </motion.div>
+
+        <motion.p {...rise(0.3)} className="mt-4 text-[11px] font-semibold text-navy-deep">
+          Kolik míst má plán celkem
+        </motion.p>
+        <motion.div {...rise(0.36)} className="mt-2 flex gap-1.5">
+          {[2, 3, 4, 5, 6, 7, 8].map((n) => (
+            <span
+              key={n}
+              className={`grid h-8 w-8 place-items-center rounded-lg border text-[11px] font-semibold ${
+                n === 6
+                  ? 'border-navy-deep bg-navy-deep text-white'
+                  : n > 6
+                    ? 'border-dashed border-border text-fg-muted/40 line-through'
+                    : 'border-border bg-white text-fg-muted'
+              }`}
+            >
+              {n}
+            </span>
+          ))}
+        </motion.div>
+        <motion.p {...rise(0.5)} className="mt-1.5 text-[9.5px] text-fg-muted">
+          Víc, než tarif pokryje, nastavit nejde.
+        </motion.p>
+
+        <motion.div {...rise(0.62)} className="mt-4 rounded-[18px] bg-navy-deep p-3.5 text-white">
+          <p className="text-[10px] uppercase tracking-wider text-white/50">Cena za místo</p>
+          <p className="mt-0.5 font-mono text-[24px] font-bold">50 Kč</p>
+          <p className="text-[10px] text-white/55">Vybereš 250 Kč od 5 lidí měsíčně</p>
+        </motion.div>
+
+        <motion.div
+          {...rise(0.85)}
+          className="mt-3 grid h-10 place-items-center rounded-xl bg-brand text-[12px] font-bold text-brand-foreground"
+        >
+          Zveřejnit nabídku
+        </motion.div>
+      </div>
+      <TabBar active={2} />
+    </>
+  )
+}
+
+/** Offer detail, scrolled to the owner's contacts. */
+function ContactsScreen() {
+  const chips = [
+    { Icon: InstagramGlyph, label: '@matej.svb' },
+    { Icon: FacebookGlyph, label: 'Facebook' },
+    { Icon: Mail, label: 'E-mail' },
+  ]
+  return (
+    <>
+      <StatusBar />
+      <AppBar />
+      <div className="px-5">
+        <motion.div {...rise(0.05)} className="mt-4 rounded-[20px] border border-border/70 bg-white p-3.5">
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-navy-deep text-[13px] font-bold text-white">
+              M
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] font-bold text-navy-deep">Matěj</p>
+              <p className="text-[10.5px] text-fg-muted">zakládá Spotify Family · 1 volné místo</p>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.p {...rise(0.25)} className="mt-5 text-[14px] font-extrabold tracking-tight text-navy-deep">
+          Spoj se s Matějem
+        </motion.p>
+        <motion.p {...rise(0.3)} className="mt-0.5 text-[10.5px] text-fg-muted">
+          Domluvte se na pozvánce ještě před platbou.
+        </motion.p>
+
+        <div className="mt-3 flex flex-col gap-2">
+          {chips.map(({ Icon, label }, i) => (
+            <motion.div
+              key={label}
+              {...rise(0.45 + i * 0.14)}
+              className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 ${
+                i === 0 ? 'border-brand bg-brand/10' : 'border-border/70 bg-white'
+              }`}
+            >
+              <Icon className="h-4 w-4 text-navy-deep" />
+              <span className="text-[12px] font-semibold text-navy-deep">{label}</span>
+            </motion.div>
+          ))}
+        </div>
+
+        <motion.div {...rise(1.0)} className="mt-3 flex items-center gap-2 rounded-2xl bg-secondary px-3 py-2.5">
+          <AtSign className="h-4 w-4 shrink-0 text-fg-muted" />
+          <p className="text-[10px] leading-snug text-fg-muted">Kontakty si každý propojí sám v profilu.</p>
+        </motion.div>
+      </div>
+      <TabBar active={1} />
+    </>
+  )
+}
+
+/** The warning every member sees before paying. */
+function RulesScreen() {
+  const rules = [
+    'Zaplať, až ti přístup funguje.',
+    'Začni jedním měsícem.',
+    'Heslo ani kód z SMS nikomu.',
+    'Podezřelé chování nahlas.',
+  ]
+  return (
+    <>
+      <StatusBar />
+      <AppBar />
+      <div className="px-5">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.86 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6, ease }}
+          className="mx-auto mt-5 grid h-14 w-14 place-items-center rounded-3xl bg-amber-100 text-amber-700"
+        >
+          <AlertTriangle className="h-7 w-7" />
+        </motion.div>
+        <motion.p {...rise(0.15)} className="mt-3 text-center font-display text-[17px] font-extrabold tracking-tight text-navy-deep">
+          Než zaplatíš
+        </motion.p>
+        <motion.p {...rise(0.22)} className="mt-1 px-3 text-center text-[10.5px] leading-relaxed text-fg-muted">
+          Ušetři je jen prostředník. Peníze ti vrátit nemůžeme.
+        </motion.p>
+
+        <div className="mt-4 flex flex-col gap-2 rounded-[20px] border border-amber-200 bg-amber-50 p-3.5">
+          {rules.map((r, i) => (
+            <motion.div key={r} {...rise(0.4 + i * 0.16)} className="flex items-center gap-2.5">
+              <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground">
+                <Check className="h-3 w-3" strokeWidth={3} />
+              </span>
+              <p className="text-[11.5px] font-medium text-amber-950">{r}</p>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+      <TabBar active={3} />
+    </>
+  )
+}
+
 const screens: Record<ScreenKey, () => React.ReactElement> = {
+  create: CreateScreen,
+  contacts: ContactsScreen,
+  rules: RulesScreen,
   home: HomeScreen,
   catalog: CatalogScreen,
   escrow: EscrowScreen,

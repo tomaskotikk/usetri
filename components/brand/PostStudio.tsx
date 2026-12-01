@@ -351,6 +351,201 @@ function postCta(ctx: CanvasRenderingContext2D, a: Assets) {
   text(ctx, url, W / 2, 1074, { font: `700 44px ${a.family}`, color: '#00251a', align: 'center' })
 }
 
+
+/** Big centred statement, the format people screenshot and send to friends. */
+function postTag(ctx: CanvasRenderingContext2D, a: Assets) {
+  darkField(ctx)
+
+  ctx.letterSpacing = '-0.045em'
+  const lines = ['Označ kámoše,', 'co ti pořád', 'dluží za', 'Netflix']
+  lines.forEach((line, i) => {
+    text(ctx, line, W / 2, 330 + i * 128, {
+      font: `800 118px ${a.family}`,
+      color: i === 3 ? BRAND : '#ffffff',
+      align: 'center',
+    })
+  })
+  ctx.letterSpacing = '0px'
+
+  text(ctx, 'ať ví, že už se to dá řešit jinak', W / 2, 900, {
+    font: `500 38px ${a.family}`,
+    color: 'rgba(255,255,255,0.55)',
+    align: 'center',
+  })
+
+  const mascot = a.mascots.think
+  if (mascot) ctx.drawImage(mascot, W / 2 - 150, 950, 300, 300)
+  footer(ctx, a, true)
+}
+
+/** POV meme: six seats in the plan, one person using them. */
+function postPov(ctx: CanvasRenderingContext2D, a: Assets) {
+  const plan = PLANS[0]
+  field(ctx)
+
+  text(ctx, 'POV:', M, 250, { font: `800 64px ${a.family}`, color: BRAND })
+  ctx.letterSpacing = '-0.04em'
+  ;['platíš Spotify Family', 'za 299 Kč a používáš', 'ho úplně sám'].forEach((line, i) =>
+    text(ctx, line, M, 360 + i * 92, { font: `800 80px ${a.family}`, color: INK }),
+  )
+  ctx.letterSpacing = '0px'
+
+  // the plan's six seats: one taken, five paid for and empty
+  const size = 128
+  const gap = (W - 2 * M - 3 * size) / 2
+  for (let i = 0; i < plan.seats; i++) {
+    const x = M + (i % 3) * (size + gap)
+    const y = 660 + Math.floor(i / 3) * (size + 40)
+    ctx.fillStyle = i === 0 ? INK : '#ffffff'
+    roundRect(ctx, x, y, size, size, 40)
+    ctx.fill()
+    if (i > 0) {
+      ctx.setLineDash([14, 12])
+      ctx.strokeStyle = 'rgba(5,11,26,0.25)'
+      ctx.lineWidth = 4
+      ctx.stroke()
+      ctx.setLineDash([])
+      text(ctx, '?', x + size / 2, y + size / 2 + 22, { font: `700 60px ${a.family}`, color: 'rgba(5,11,26,0.3)', align: 'center' })
+    } else {
+      text(ctx, 'ty', x + size / 2, y + size / 2 + 18, { font: `800 48px ${a.family}`, color: '#ffffff', align: 'center' })
+    }
+  }
+
+  text(ctx, '5 míst zaplacených a prázdných.', M, 1080, { font: `600 38px ${a.family}`, color: MUTED })
+  footer(ctx, a)
+}
+
+/** Receipt of what a year of subscriptions really costs. */
+function postReceipt(ctx: CanvasRenderingContext2D, a: Assets) {
+  field(ctx)
+  kicker(ctx, a, 'Tvoje účtenka za rok', 190)
+
+  const x = M + 40
+  const w = W - 2 * M - 80
+  ctx.fillStyle = '#ffffff'
+  ctx.shadowColor = 'rgba(5,11,26,0.14)'
+  ctx.shadowBlur = 50
+  ctx.shadowOffsetY = 20
+  roundRect(ctx, x, 250, w, 860, 28)
+  ctx.fill()
+  ctx.shadowColor = 'transparent'
+
+  const ix = x + 56
+  const rx = x + w - 56
+  text(ctx, 'PŘEDPLATNÉ · 12 MĚSÍCŮ', ix, 330, { font: `700 26px ${a.family}`, color: MUTED })
+
+  let y = 420
+  let total = 0
+  let shared = 0
+  for (const plan of PLANS) {
+    total += plan.full * 12
+    shared += share(plan) * 12
+    text(ctx, plan.name, ix, y, { font: `600 36px ${a.family}`, color: INK })
+    text(ctx, `${czk(plan.full * 12)} Kč`, rx, y, { font: `700 36px ${a.family}`, color: INK, align: 'right' })
+    y += 74
+  }
+
+  ctx.setLineDash([10, 10])
+  ctx.strokeStyle = 'rgba(5,11,26,0.25)'
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.moveTo(ix, y - 20)
+  ctx.lineTo(rx, y - 20)
+  ctx.stroke()
+  ctx.setLineDash([])
+
+  text(ctx, 'Celkem sám', ix, y + 50, { font: `700 40px ${a.family}`, color: INK })
+  text(ctx, `${czk(total)} Kč`, rx, y + 50, { font: `800 44px ${a.family}`, color: '#d63b2f', align: 'right' })
+  text(ctx, 'Ve skupinách', ix, y + 130, { font: `700 40px ${a.family}`, color: INK })
+  text(ctx, `${czk(shared)} Kč`, rx, y + 130, { font: `800 44px ${a.family}`, color: BRAND, align: 'right' })
+
+  ctx.fillStyle = BRAND
+  roundRect(ctx, ix, y + 190, rx - ix, 96, 26)
+  ctx.fill()
+  text(ctx, `Zůstane ti ${czk(total - shared)} Kč`, (ix + rx) / 2, y + 252, {
+    font: `800 42px ${a.family}`,
+    color: '#00251a',
+    align: 'center',
+  })
+  footer(ctx, a)
+}
+
+/** This-or-that split, made for comment bait. */
+function postThisOrThat(ctx: CanvasRenderingContext2D, a: Assets) {
+  const plan = PLANS[1]
+  darkField(ctx)
+  ctx.fillStyle = '#f3f5f9'
+  ctx.fillRect(0, 0, W / 2, H)
+
+  // the title sits across the seam, so it gets its own white pill
+  ctx.fillStyle = '#ffffff'
+  ctx.shadowColor = 'rgba(5,11,26,0.18)'
+  ctx.shadowBlur = 40
+  roundRect(ctx, W / 2 - 280, 110, 560, 120, 60)
+  ctx.fill()
+  ctx.shadowColor = 'transparent'
+  text(ctx, 'Co vybereš?', W / 2, 192, { font: `800 64px ${a.family}`, color: INK, align: 'center' })
+
+  planTile(ctx, a, plan.key, W / 4 - 60, 300, 120)
+  planTile(ctx, a, plan.key, (3 * W) / 4 - 60, 300, 120)
+
+  text(ctx, 'A', W / 4, 540, { font: `800 60px ${a.family}`, color: MUTED, align: 'center' })
+  text(ctx, `${czk(plan.full)} Kč`, W / 4, 700, { font: `800 104px ${a.family}`, color: INK, align: 'center' })
+  text(ctx, 'platíš sám', W / 4, 770, { font: `500 36px ${a.family}`, color: MUTED, align: 'center' })
+
+  text(ctx, 'B', (3 * W) / 4, 540, { font: `800 60px ${a.family}`, color: BRAND, align: 'center' })
+  text(ctx, `${czk(share(plan))} Kč`, (3 * W) / 4, 700, { font: `800 104px ${a.family}`, color: '#ffffff', align: 'center' })
+  text(ctx, `ve skupině ${plan.seats} lidí`, (3 * W) / 4, 770, {
+    font: `500 36px ${a.family}`,
+    color: 'rgba(255,255,255,0.6)',
+    align: 'center',
+  })
+
+  ctx.fillStyle = '#ffffff'
+  roundRect(ctx, W / 2 - 360, 870, 720, 80, 40)
+  ctx.fill()
+  text(ctx, `stejný ${plan.name}, bez reklam`, W / 2, 922, { font: `600 32px ${a.family}`, color: INK, align: 'center' })
+  ctx.fillStyle = BRAND
+  roundRect(ctx, W / 2 - 300, 980, 600, 100, 50)
+  ctx.fill()
+  text(ctx, 'Napiš A nebo B ↓', W / 2, 1045, { font: `800 42px ${a.family}`, color: '#00251a', align: 'center' })
+}
+
+/** What the saved money turns into, the "imagine" post. */
+function postSpend(ctx: CanvasRenderingContext2D, a: Assets) {
+  const plan = PLANS[1]
+  const saved = (plan.full - share(plan)) * 12
+  field(ctx)
+  kicker(ctx, a, 'Co s ušetřenými penězi?', 200)
+
+  text(ctx, 'Za rok ti zůstane', M, 300, { font: `500 40px ${a.family}`, color: MUTED })
+  ctx.letterSpacing = '-0.05em'
+  text(ctx, `${czk(saved)} Kč`, M, 450, { font: `800 160px ${a.family}`, color: INK })
+  ctx.letterSpacing = '0px'
+  text(ctx, `jen na ${plan.name}. To je zhruba:`, M, 520, { font: `500 36px ${a.family}`, color: MUTED })
+
+  const items = [
+    ['30×', 'kebab po škole'],
+    ['15×', 'kino s popcornem'],
+    ['1×', 'víkend na horách'],
+  ]
+  items.forEach(([n, label], i) => {
+    const y = 600 + i * 150
+    ctx.fillStyle = i === 0 ? rgba('#00d99a', 0.14) : '#ffffff'
+    roundRect(ctx, M, y, 620, 120, 30)
+    ctx.fill()
+    ctx.strokeStyle = i === 0 ? BRAND : LINE
+    ctx.lineWidth = 3
+    ctx.stroke()
+    text(ctx, n, M + 40, y + 78, { font: `800 52px ${a.family}`, color: BRAND })
+    text(ctx, label, M + 160, y + 76, { font: `700 40px ${a.family}`, color: INK })
+  })
+
+  const mascot = a.mascots.cheer
+  if (mascot) ctx.drawImage(mascot, W - M - 300, 960, 300, 300)
+  footer(ctx, a)
+}
+
 /** Hashtags live on their own line so they can be moved to the first comment. */
 const TAGS = '#usetri #predplatne #uspory #osobnifinance #financetipy #ceskystartup'
 
@@ -409,6 +604,68 @@ Kolik měsíčně necháš za předplatné ty? Napiš do komentářů.
 Ušetři je jen místo, kde se lidi najdou. Peníze nepřijímáme ani nepřeposíláme — platíš přímo organizátorovi QR kódem ze své banky.
 
 Proto plať jen lidem, kterým věříš, a začni klidně jedním měsícem.
+
+👉 usetri.app`,
+  },
+  {
+    id: 'oznac',
+    label: 'Označ kámoše',
+    paint: postTag,
+    caption: `Každá parta má jednoho. Víš, koho myslím 👀
+
+Označ ho v komentářích. A pak si rozdělte Netflix tak, aby nikdo nikomu nic nedlužil — každý platí svůj podíl rovnou správci tarifu.
+
+👉 usetri.app`,
+  },
+  {
+    id: 'pov',
+    label: 'POV: platíš sám',
+    paint: postPov,
+    caption: `POV: platíš Spotify Family za 299 Kč měsíčně… a posloucháš jen ty 🫠
+
+Tarif je pro 6 lidí. Těch 5 prázdných míst platíš taky.
+
+V Ušetři je nabídneš ostatním a tvůj podíl spadne na 50 Kč.
+
+👉 usetri.app`,
+  },
+  {
+    id: 'uctenka',
+    label: 'Účtenka za rok',
+    paint: postReceipt,
+    caption: `Sečetl sis někdy, kolik tě předplatné stojí za rok? 🧾
+
+Spotify, YouTube, Netflix a Disney+ dohromady: 16 752 Kč.
+Ve skupinách: 4 104 Kč.
+
+Rozdíl 12 648 Kč. Za úplně stejný obsah.
+
+Ceny ověřené k září 2026.
+
+👉 usetri.app`,
+  },
+  {
+    id: 'aneb',
+    label: 'A nebo B?',
+    paint: postThisOrThat,
+    caption: `Stejný YouTube Premium, stejná videa bez reklam.
+
+A) 459 Kč měsíčně sám
+B) 77 Kč měsíčně ve skupině
+
+Napiš do komentářů A nebo B 👇
+
+👉 usetri.app`,
+  },
+  {
+    id: 'utrata',
+    label: 'Co s penězi',
+    paint: postSpend,
+    caption: `4 584 Kč ročně. Tolik ti zůstane, když si YouTube Premium rozdělíš s dalšími 5 lidmi.
+
+To je zhruba 30 kebabů, 15× kino nebo víkend na horách 🏔️
+
+Na co bys to dal ty?
 
 👉 usetri.app`,
   },

@@ -104,6 +104,9 @@ export type Database = {
     }
     Views: Record<never, never>
     Functions: {
+      is_admin: { Args: Record<string, never>; Returns: boolean }
+      admin_stats: { Args: Record<string, never>; Returns: unknown }
+      admin_recent_users: { Args: { p_limit?: number }; Returns: unknown }
       get_invite: {
         Args: { p_group: string }
         Returns: {
