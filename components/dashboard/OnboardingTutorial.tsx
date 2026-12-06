@@ -6,6 +6,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, AtSign, Check, Handshake, PlusCir
 import { Mascot } from '@/components/illustrations/Mascot'
 import { SocialLinksForm } from './SocialLinksForm'
 import type { Socials } from '@/lib/social'
+import { markTutorialDone } from '@/app/dashboard/actions'
 
 const STORAGE_KEY = 'usetri-tutorial-done'
 /** Fire this event anywhere to reopen the guide. */
@@ -140,13 +141,19 @@ const steps: Step[] = [
   },
 ]
 
-export function OnboardingTutorial({ socials }: { socials: Socials }) {
-  const done = useSyncExternalStore(noop, readDone, () => true)
+export function OnboardingTutorial({ socials, seen }: { socials: Socials; seen: boolean }) {
+  // `seen` comes from the account, so a fresh login or another browser doesn't ask again.
+  const done = useSyncExternalStore(noop, readDone, () => true) || seen
   const [dismissed, setDismissed] = useState(false)
   const [forced, setForced] = useState(false)
   const [step, setStep] = useState(0)
   const [agreed, setAgreed] = useState(false)
   const open = forced || (!done && !dismissed)
+
+  // Finished before it was remembered on the account: carry that over once.
+  useEffect(() => {
+    if (!seen && readDone()) void markTutorialDone()
+  }, [seen])
 
   useEffect(() => {
     const reopen = () => {
@@ -167,6 +174,7 @@ export function OnboardingTutorial({ socials }: { socials: Socials }) {
     try {
       localStorage.setItem(STORAGE_KEY, '1')
     } catch {}
+    if (!seen) void markTutorialDone()
     setDismissed(true)
     setForced(false)
   }

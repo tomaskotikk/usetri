@@ -173,3 +173,15 @@ export async function updateSocials(_: ActionState, formData: FormData): Promise
   refresh()
   return { ok: true }
 }
+
+/**
+ * Remembers on the account (not the browser) that the guide was read and the
+ * terms acknowledged, so it never pops up again — on any device, after any login.
+ */
+export async function markTutorialDone(): Promise<ActionState> {
+  const { supabase } = await client()
+  const { error } = await supabase.auth.updateUser({
+    data: { tutorial_done_at: new Date().toISOString() },
+  })
+  return error ? { error: error.message } : { ok: true }
+}

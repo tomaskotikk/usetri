@@ -549,6 +549,261 @@ function postSpend(ctx: CanvasRenderingContext2D, a: Assets) {
 /** Hashtags live on their own line so they can be moved to the first comment. */
 const TAGS = '#usetri #predplatne #uspory #osobnifinance #financetipy #ceskystartup'
 
+/** Greedy word wrap for canvas text. */
+function wrap(ctx: CanvasRenderingContext2D, value: string, font: string, max: number) {
+  ctx.font = font
+  const lines: string[] = []
+  let line = ''
+  for (const word of value.split(' ')) {
+    const next = line ? `${line} ${word}` : word
+    if (ctx.measureText(next).width > max && line) {
+      lines.push(line)
+      line = word
+    } else line = next
+  }
+  if (line) lines.push(line)
+  return lines
+}
+
+/** The group chat every family-plan organiser knows. */
+function postChat(ctx: CanvasRenderingContext2D, a: Assets) {
+  field(ctx)
+  ctx.letterSpacing = '-0.04em'
+  text(ctx, 'Správce rodinného', M, 200, { font: `800 72px ${a.family}`, color: INK })
+  text(ctx, 'tarifu, 3. prosince:', M, 280, { font: `800 72px ${a.family}`, color: INK })
+  ctx.letterSpacing = '0px'
+
+  // the chat window
+  const cx = M
+  const cw = W - 2 * M
+  const top = 340
+  ctx.fillStyle = '#ffffff'
+  ctx.shadowColor = 'rgba(5,11,26,0.12)'
+  ctx.shadowBlur = 50
+  ctx.shadowOffsetY = 18
+  roundRect(ctx, cx, top, cw, 800, 40)
+  ctx.fill()
+  ctx.shadowColor = 'transparent'
+
+  ctx.fillStyle = '#f3f5f9'
+  roundRect(ctx, cx, top, cw, 110, 40)
+  ctx.fill()
+  ctx.fillRect(cx, top + 70, cw, 40)
+  planTile(ctx, a, 'spotify', cx + 32, top + 22, 66)
+  text(ctx, 'Spotify rodinka', cx + 120, top + 58, { font: `700 34px ${a.family}`, color: INK })
+  text(ctx, '6 členů', cx + 120, top + 92, { font: `500 24px ${a.family}`, color: MUTED })
+
+  const font = `500 32px ${a.family}`
+  let y = top + 150
+  const bubble = (msg: string, mine: boolean, who?: string) => {
+    const lines = wrap(ctx, msg, font, 560)
+    const width = Math.max(...lines.map((l) => ctx.measureText(l).width)) + 56
+    const height = lines.length * 42 + 34
+    const x = mine ? cx + cw - 36 - width : cx + 36
+    if (who) {
+      text(ctx, who, x + 8, y + 4, { font: `600 22px ${a.family}`, color: MUTED })
+      y += 14
+    }
+    ctx.fillStyle = mine ? BRAND : '#eef1f6'
+    roundRect(ctx, x, y, width, height, 28)
+    ctx.fill()
+    lines.forEach((l, i) =>
+      text(ctx, l, x + 28, y + 46 + i * 42, { font, color: mine ? '#00251a' : INK }),
+    )
+    y += height + 18
+  }
+  const note = (msg: string) => {
+    text(ctx, msg, cx + cw / 2, y + 22, { font: `500 23px ${a.family}`, color: MUTED, align: 'center' })
+    y += 52
+  }
+
+  bubble('Ahoj, kdo ještě neposlal těch 50 Kč za prosinec?', true)
+  note('Zobrazeno: Petr, Klára, Jakub, Ondra, Bára')
+  bubble('Vidím vás.', true)
+  bubble('jj pošlu večer', false, 'Ondra')
+  note('o 3 týdny později')
+  bubble('Ondro.', true)
+
+  text(ctx, 'V Ušetři vidíš, kdo zaplatil. Bez honění.', M, 1200, {
+    font: `600 34px ${a.family}`,
+    color: INK,
+  })
+  footer(ctx, a)
+}
+
+/** Lock screen on the 1st: four charges before breakfast. */
+function postNotif(ctx: CanvasRenderingContext2D, a: Assets) {
+  darkField(ctx)
+  const total = PLANS.reduce((n, p) => n + p.full, 0)
+  const shared = PLANS.reduce((n, p) => n + share(p), 0)
+
+  text(ctx, 'pondělí 1. prosince', W / 2, 170, {
+    font: `600 34px ${a.family}`,
+    color: 'rgba(255,255,255,0.7)',
+    align: 'center',
+  })
+  ctx.letterSpacing = '-0.04em'
+  text(ctx, '7:02', W / 2, 330, { font: `700 170px ${a.family}`, color: '#ffffff', align: 'center' })
+  ctx.letterSpacing = '0px'
+
+  const x = M
+  const w = W - 2 * M
+  PLANS.forEach((plan, i) => {
+    const y = 410 + i * 150
+    ctx.fillStyle = 'rgba(255,255,255,0.11)'
+    roundRect(ctx, x, y, w, 128, 34)
+    ctx.fill()
+    ctx.fillStyle = '#ffffff'
+    roundRect(ctx, x + 24, y + 24, 80, 80, 22)
+    ctx.fill()
+    planTile(ctx, a, plan.key, x + 24, y + 24, 80)
+    text(ctx, 'Platba kartou', x + 128, y + 54, { font: `700 30px ${a.family}`, color: '#ffffff' })
+    text(ctx, `${plan.name.split(' ')[0]} · −${czk(plan.full)} Kč`, x + 128, y + 96, {
+      font: `500 30px ${a.family}`,
+      color: 'rgba(255,255,255,0.7)',
+    })
+    text(ctx, 'teď', x + w - 30, y + 54, {
+      font: `500 24px ${a.family}`,
+      color: 'rgba(255,255,255,0.45)',
+      align: 'right',
+    })
+  })
+
+  ctx.letterSpacing = '-0.03em'
+  text(ctx, `−${czk(total)} Kč`, W / 2, 1100, { font: `800 76px ${a.family}`, color: '#ffffff', align: 'center' })
+  ctx.letterSpacing = '0px'
+  text(ctx, `ještě před snídaní. Ve skupinách ${czk(shared)} Kč.`, W / 2, 1160, {
+    font: `500 32px ${a.family}`,
+    color: BRAND,
+    align: 'center',
+  })
+  footer(ctx, a, true)
+}
+
+/** One dry statistic, one honest comparison. */
+function postStat(ctx: CanvasRenderingContext2D, a: Assets) {
+  const plan = PLANS[0]
+  const used = Math.round(100 / plan.seats)
+  field(ctx)
+  kicker(ctx, a, 'Statistika, o kterou nikdo nežádal', 200)
+
+  ctx.letterSpacing = '-0.06em'
+  text(ctx, `${used} %`, M - 8, 470, { font: `800 300px ${a.family}`, color: INK })
+  ctx.letterSpacing = '0px'
+
+  ;['Tolik ze Spotify Family využíváš,', 'když ho platíš sám. Jedno místo', `ze ${plan.seats}.`].forEach((line, i) =>
+    text(ctx, line, M, 570 + i * 54, { font: `500 40px ${a.family}`, color: MUTED }),
+  )
+
+  // six seats as a bar, one lit
+  const gap = 14
+  const seg = (W - 2 * M - gap * (plan.seats - 1)) / plan.seats
+  for (let i = 0; i < plan.seats; i++) {
+    ctx.fillStyle = i === 0 ? BRAND : rgba('#050b1a', 0.07)
+    roundRect(ctx, M + i * (seg + gap), 760, seg, 40, 20)
+    ctx.fill()
+  }
+
+  text(ctx, 'Zhruba jako permanentka do fitka.', M, 900, { font: `700 44px ${a.family}`, color: INK })
+  text(ctx, 'Rozdíl je, že tohle jde spravit.', M, 960, { font: `700 44px ${a.family}`, color: BRAND })
+
+  const mascot = a.mascots.think
+  if (mascot) ctx.drawImage(mascot, W - M - 230, 980, 230, 230)
+  footer(ctx, a)
+}
+
+/** Red flags / green flags, the format people actually save. */
+function postFlags(ctx: CanvasRenderingContext2D, a: Assets) {
+  field(ctx)
+  kicker(ctx, a, 'Než někomu pošleš peníze', 190)
+  ctx.letterSpacing = '-0.04em'
+  text(ctx, 'Red flags', M, 300, { font: `800 84px ${a.family}`, color: '#d63b2f' })
+  ctx.letterSpacing = '0px'
+
+  const flag = (x: number, y: number, color: string) => {
+    ctx.fillStyle = INK
+    roundRect(ctx, x, y - 34, 5, 44, 2)
+    ctx.fill()
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.moveTo(x + 5, y - 34)
+    ctx.lineTo(x + 38, y - 24)
+    ctx.lineTo(x + 5, y - 12)
+    ctx.closePath()
+    ctx.fill()
+  }
+  const list = (items: string[], y0: number, color: string) => {
+    items.forEach((item, i) => {
+      const y = y0 + i * 70
+      flag(M, y, color)
+      text(ctx, item, M + 60, y, { font: `500 36px ${a.family}`, color: INK })
+    })
+  }
+
+  list(['Chce tvoje heslo nebo kód z SMS.', 'Chce zaplatit rovnou celý rok.', 'Nemá žádný kontakt.', '„Rychle, zbývá poslední místo!“'], 390, '#d63b2f')
+
+  ctx.strokeStyle = LINE
+  ctx.lineWidth = 3
+  ctx.beginPath()
+  ctx.moveTo(M, 680)
+  ctx.lineTo(W - M, 680)
+  ctx.stroke()
+
+  ctx.letterSpacing = '-0.04em'
+  text(ctx, 'Green flags', M, 790, { font: `800 84px ${a.family}`, color: '#00a676' })
+  ctx.letterSpacing = '0px'
+  list(['Nejdřív pozve, pak chce peníze.', 'Má propojený Instagram.', 'Začnete jedním měsícem.'], 880, BRAND)
+
+  footer(ctx, a)
+}
+
+/** Job ad parody: the unpaid role of family-plan organiser. */
+function postJob(ctx: CanvasRenderingContext2D, a: Assets) {
+  darkField(ctx)
+  const x = M
+  const w = W - 2 * M
+
+  ctx.fillStyle = '#ffffff'
+  roundRect(ctx, x, 130, w, 1000, 36)
+  ctx.fill()
+
+  const ix = x + 56
+  ctx.fillStyle = rgba('#d63b2f', 0.12)
+  roundRect(ctx, ix, 186, 190, 52, 26)
+  ctx.fill()
+  ctx.letterSpacing = '0.14em'
+  text(ctx, 'HLEDÁME', ix + 95, 222, { font: `800 24px ${a.family}`, color: '#d63b2f', align: 'center' })
+  ctx.letterSpacing = '-0.035em'
+  text(ctx, 'Správce rodinného', ix, 330, { font: `800 66px ${a.family}`, color: INK })
+  text(ctx, 'tarifu', ix, 404, { font: `800 66px ${a.family}`, color: INK })
+  ctx.letterSpacing = '0px'
+  text(ctx, 'plný úvazek · navždy · na dálku', ix, 456, { font: `500 30px ${a.family}`, color: MUTED })
+
+  const section = (title: string, items: string[], y: number) => {
+    text(ctx, title, ix, y, { font: `700 28px ${a.family}`, color: MUTED })
+    items.forEach((item, i) => {
+      ctx.fillStyle = BRAND
+      roundRect(ctx, ix, y + 34 + i * 56, 12, 12, 6)
+      ctx.fill()
+      text(ctx, item, ix + 32, y + 48 + i * 56, { font: `500 34px ${a.family}`, color: INK })
+    })
+  }
+  section('NÁPLŇ PRÁCE', ['zaplatit celý tarif ze svého', 'každý měsíc psát pěti lidem o 50 Kč', 'tvářit se, že ti to nevadí'], 550)
+  section('BENEFITY', ['žádné'], 790)
+
+  text(ctx, 'MZDA', ix, 940, { font: `700 28px ${a.family}`, color: MUTED })
+  ctx.letterSpacing = '-0.04em'
+  text(ctx, '0 Kč', ix, 1030, { font: `800 90px ${a.family}`, color: INK })
+  ctx.letterSpacing = '0px'
+
+  text(ctx, 'Nebo si to ulehči: QR platby a přehled, kdo zaplatil.', W / 2, 1200, {
+    font: `600 30px ${a.family}`,
+    color: '#ffffff',
+    align: 'center',
+  })
+  footer(ctx, a, true)
+}
+
 const POSTS = [
   {
     id: 'cena',
@@ -666,6 +921,73 @@ Napiš do komentářů A nebo B 👇
 To je zhruba 30 kebabů, 15× kino nebo víkend na horách 🏔️
 
 Na co bys to dal ty?
+
+👉 usetri.app`,
+  },
+  {
+    id: 'chat',
+    label: 'Skupinový chat',
+    paint: postChat,
+    caption: `Ondro, víme o tobě.
+
+Kdo někdy spravoval rodinný Spotify, zná tenhle chat nazpaměť. V Ušetři každý zaplatí přes QR a ty jen vidíš, kdo už má hotovo.
+
+Označ svého Ondru 👇
+
+👉 usetri.app`,
+  },
+  {
+    id: 'notifikace',
+    label: 'Ráno 1. v měsíci',
+    paint: postNotif,
+    caption: `Prvního v měsíci ti banka napíše dřív než kdokoli jiný.
+
+Spotify, YouTube, Netflix, Disney+. Dohromady 1 396 Kč, a to ještě nemáš kafe.
+
+Stejné tarify ve skupinách vyjdou na 342 Kč. Ceny ověřené k září 2026.
+
+👉 usetri.app`,
+  },
+  {
+    id: 'statistika',
+    label: 'Statistika 17 %',
+    paint: postStat,
+    caption: `Spotify Family je pro 6 lidí. Když ho platíš sám, využíváš z něj 17 %.
+
+Pořád líp než permanentka, kterou jsi naposledy použil v září. Ale ta se rozdělit nedá. Tohle jo.
+
+👉 usetri.app`,
+  },
+  {
+    id: 'flags',
+    label: 'Red flags',
+    paint: postFlags,
+    caption: `Ušetři jen propojuje lidi. Peníze posíláš napřímo, takže je dobré vědět, komu.
+
+Red flags:
+– chce heslo nebo kód z SMS
+– chce zaplatit rovnou celý rok
+– nemá žádný kontakt
+– tlačí na čas
+
+Green flags:
+– nejdřív tě pozve, pak chce peníze
+– má propojený Instagram
+– začnete jedním měsícem
+
+Ulož si to na později.
+
+👉 usetri.app`,
+  },
+  {
+    id: 'inzerat',
+    label: 'Inzerát',
+    paint: postJob,
+    caption: `Nejhůř placená práce v Česku? Správce rodinného tarifu.
+
+Platíš celé předplatné, pak měsíc honíš lidi o padesátku a ještě se u toho musíš usmívat.
+
+V Ušetři platí každý svůj podíl přes QR a ty vidíš, kdo už zaplatil. Ondra se pořád může vymlouvat, ale aspoň to budeš vědět dřív.
 
 👉 usetri.app`,
   },

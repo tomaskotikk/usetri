@@ -116,11 +116,15 @@ export default function PrivacyPage() {
       <Section n={5} title="Co vidí ostatní uživatelé">
         <P>
           Členové skupiny, do které se přidáš, vidí tvoje <strong>jméno a profilový obrázek</strong>.
-          Tvůj e-mail se jim nezobrazuje.
         </P>
         <P>
-          Pokud si s nimi chceš vyměnit kontakt, aby ti mohli poslat pozvánku do tarifu, uděláš to sám
-          a dobrovolně.
+          Aby se mohli domluvit na pozvánce do tarifu, vidí <strong>organizátor skupiny e-mail</strong>,
+          kterým se přihlašuješ, a ty zase vidíš e-mail organizátora. Ostatní členové ani nikdo mimo
+          skupinu tvůj e-mail nevidí. Po odchodu ze skupiny přístup k němu zaniká.
+        </P>
+        <P>
+          Instagram, Facebook a kontaktní e-mail v profilu vyplňuješ dobrovolně a vidí je všichni
+          přihlášení uživatelé.
         </P>
         <P>
           Založíš-li skupinu a zadáš k ní <strong>číslo bankovního účtu</strong>, vidí ho každý, kdo se

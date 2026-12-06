@@ -45,7 +45,14 @@ export default function PostsPage() {
               penězi</strong>. Ty jsou na dosah a komentáře — odpovídej na každý v první hodině.
             </li>
             <li>
-              Videa jsou na <strong>/reklama</strong> — tři: Úvod, Založ nabídku, Bezpečně. Pro Reels
+              Třetí vlna, humor: <strong>Skupinový chat → Inzerát → Ráno 1. v měsíci → Statistika →
+              Red flags</strong>. Chat a Inzerát se nejvíc sdílí, Red flags se nejvíc ukládá — dej je
+              v úterý nebo ve čtvrtek večer.
+            </li>
+            <li>
+              Videa jsou na <strong>/reklama</strong> — šest: Úvod, Založ nabídku, Bezpečně, Honění plateb,
+              1. v měsíci a Prázdná místa. Na Reels nejlíp fungují ty krátké vtipné (Honění plateb,
+              1. v měsíci). Pro Reels
               vyber 9:16 a klikni na <strong>Stáhnout MP4</strong> (v Chromu, se zvukem zapni M).
             </li>
             <li>

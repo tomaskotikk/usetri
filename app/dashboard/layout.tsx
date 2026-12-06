@@ -40,7 +40,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       </div>
 
       <MobileNav />
-      <OnboardingTutorial socials={socials} />
+      <OnboardingTutorial socials={socials} seen={Boolean(meta.tutorial_done_at)} />
     </div>
   )
 }

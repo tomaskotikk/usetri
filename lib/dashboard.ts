@@ -218,7 +218,10 @@ export async function getOffer(supabase: Supabase, userId: string, id: string): 
 }
 
 export async function getMembers(supabase: Supabase, groupId: string) {
-  const { data } = await supabase
+  // Login e-mails: the organizer sees everyone's, a member sees the organizer's.
+  // Missing function (migration not run yet) just means no e-mails, never an error page.
+  const emailsReq = supabase.rpc('group_member_emails', { p_group: groupId })
+  const membersReq = supabase
     .from('group_members')
     .select('id, role, joined_at, user_id, profiles(id, full_name, avatar_url)')
     .eq('group_id', groupId)
@@ -232,6 +235,8 @@ export async function getMembers(supabase: Supabase, groupId: string) {
         profiles: Pick<ProfileRow, 'id' | 'full_name' | 'avatar_url'> | null
       }[]
     >()
+  const [{ data }, { data: emailRows }] = await Promise.all([membersReq, emailsReq])
+  const emails = new Map((emailRows ?? []).map((r) => [r.user_id, r.email]))
 
   return (data ?? []).map((m) => ({
     id: m.id,
@@ -240,6 +245,7 @@ export async function getMembers(supabase: Supabase, groupId: string) {
     joinedAt: m.joined_at,
     name: m.profiles?.full_name?.trim() || 'Anonymní člen',
     avatar: m.profiles?.avatar_url ?? null,
+    email: emails.get(m.user_id) ?? null,
   }))
 }
 

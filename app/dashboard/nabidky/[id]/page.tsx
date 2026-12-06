@@ -6,7 +6,7 @@ import { ContactButtons } from '@/components/dashboard/ContactButtons'
 import { ScamWarning } from '@/components/dashboard/ScamWarning'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, CalendarDays, Crown, Info, Landmark, Lock, Users } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Crown, Info, Landmark, Lock, Mail, Users } from 'lucide-react'
 import { ServiceIcon } from '@/components/illustrations/ServiceIcon'
 import { Avatar } from '@/components/dashboard/Sidebar'
 import { SeatMeter } from '@/components/dashboard/OfferCard'
@@ -211,6 +211,15 @@ export default async function OfferDetailPage({ params }: { params: Promise<{ id
                   )}
                 </p>
                 <p className="text-[11px] text-fg-muted">přidal se {formatSince(member.joinedAt)}</p>
+                {member.email && (
+                  <a
+                    href={`mailto:${member.email}?subject=${encodeURIComponent(`Ušetři · ${offer.service.name}`)}`}
+                    className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-brand/10 px-2.5 py-1 text-[12px] font-medium text-navy-deep transition-colors hover:bg-brand/20"
+                  >
+                    <Mail className="h-3.5 w-3.5 shrink-0 text-brand" />
+                    <span className="truncate">{member.email}</span>
+                  </a>
+                )}
               </div>
               {isOwner && member.role === 'member' && (
                 <RemoveMemberButton groupId={offer.id} userId={member.userId} name={member.name} />
