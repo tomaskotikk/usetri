@@ -8,7 +8,8 @@ import type { AdFormat } from '@/components/ad/AdScene'
  * ?scale=1   renders the canvas at its true pixel size instead of fitting the window
  * ?sound=1   opens on a start button, since browsers need a gesture before audio
  * ?format=   "16:9" (default) or "9:16"
- * ?video=    uvod (default) | nabidka | bezpecne
+ * ?at=       opens paused at this many ms (checking a single frame)
+ * ?video=    uvod (default) | nabidka | bezpecne | ondra | prvniho | prazdna-mista
  */
 export default async function AdPage({
   searchParams,
@@ -25,6 +26,7 @@ export default async function AdPage({
       sound={params.sound === '1'}
       initialFormat={format}
       initialVideo={typeof params.video === 'string' ? params.video : undefined}
+      freezeAt={typeof params.at === 'string' && /^\d+$/.test(params.at) ? Number(params.at) : undefined}
     />
   )
 }

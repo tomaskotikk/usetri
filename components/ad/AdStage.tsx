@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Download, Loader2, Maximize2, Monitor, Pause, Play, RotateCcw, Smartphone, Volume2, VolumeX } from 'lucide-react'
 import { AdScene, CANVAS, type AdFormat } from './AdScene'
-import { VIDEOS, beatAt, totalMsOf, videoById } from './beats'
+import { VIDEOS, beatAt, videoById, videoLength } from './beats'
+import { SceneView } from './scenes'
 import { AdAudio } from './audio'
 import { canRecord, captureThisTab, recordStage, saveBlob } from './recorder'
 
@@ -32,19 +33,24 @@ export function AdStage({
   sound = false,
   initialFormat = '16:9',
   initialVideo,
+  freezeAt,
 }: {
   clean?: boolean
   native?: boolean
   sound?: boolean
   initialFormat?: AdFormat
   initialVideo?: string
+  /** Opens paused at this many ms, for checking a single frame. */
+  freezeAt?: number
 }) {
   const [format, setFormat] = useState<AdFormat>(initialFormat)
   const [videoId, setVideoId] = useState(videoById(initialVideo).id)
   const video = videoById(videoId)
-  const totalMs = totalMsOf(video.beats)
-  const [playing, setPlaying] = useState(true)
-  const [elapsed, setElapsed] = useState(0)
+  const totalMs = videoLength(video)
+  const [playing, setPlaying] = useState(freezeAt === undefined)
+  const [elapsed, setElapsed] = useState(freezeAt ?? 0)
+  /** Bumped on restart so a scene remounts and replays its entrances. */
+  const [run, setRun] = useState(0)
   const [chrome, setChrome] = useState(!clean)
   const [nativeScale, setNativeScale] = useState(native)
   const [soundOn, setSoundOn] = useState(false)
@@ -53,7 +59,7 @@ export function AdStage({
   const stageRef = useRef<HTMLDivElement>(null)
   const recordable = useSyncExternalStore(noopSubscribe, canRecord, () => false)
 
-  const accumulated = useRef(0)
+  const accumulated = useRef(freezeAt ?? 0)
   const lastFrame = useRef<number | null>(null)
   const lastPush = useRef(0)
   const audio = useRef<AdAudio | null>(null)
@@ -62,7 +68,10 @@ export function AdStage({
   const viewport = useViewport()
   const canvas = CANVAS[format]
   const scale = nativeScale ? 1 : Math.min(viewport.w / canvas.w, viewport.h / canvas.h)
-  const { index, progress } = beatAt(video.beats, elapsed)
+  const { index, progress } = video.kind === 'phone' ? beatAt(video.beats, elapsed) : { index: 0, progress: 0 }
+  const sceneT = elapsed % totalMs
+  const loop = Math.floor(elapsed / totalMs)
+  const passed = video.kind === 'scene' ? video.cues.filter((c) => c.at <= sceneT).length : 0
 
   useEffect(() => {
     if (!playing) {
@@ -93,7 +102,8 @@ export function AdStage({
     lastCued.current = -1
     audio.current?.resetMusic()
     setElapsed(0)
-  }, [setElapsed])
+    setRun((r) => r + 1)
+  }, [setElapsed, setRun])
 
   /** Audio can only start from a user gesture, so this always runs from a click or key. */
   const toggleSound = useCallback(async () => {
@@ -114,11 +124,22 @@ export function AdStage({
 
   // One cue per beat, fired the moment the beat changes.
   useEffect(() => {
-    if (!soundOn || !playing) return
+    if (!soundOn || !playing || video.kind !== 'phone') return
     if (lastCued.current === index) return
     lastCued.current = index
     audio.current?.cue(video.beats[index].screen)
   }, [index, soundOn, playing, video])
+
+  // Scenes carry their own cue list; fire every cue the clock has passed since last tick.
+  useEffect(() => {
+    if (!soundOn || !playing || video.kind !== 'scene') return
+    const last = lastCued.current
+    if (last === passed) return
+    // Fresh start: only the newest cue, never a burst of everything already behind us.
+    const from = last < 0 ? Math.max(0, passed - 1) : passed < last ? 0 : last
+    for (let i = from; i < passed; i++) audio.current?.cue(video.cues[i].cue)
+    lastCued.current = passed
+  }, [passed, soundOn, playing, video])
 
   useEffect(() => {
     if (!soundOn) return
@@ -224,7 +245,11 @@ export function AdStage({
           }}
           className="absolute top-0 left-0"
         >
-          <AdScene key={video.id} beats={video.beats} index={index} progress={progress} format={format} />
+          {video.kind === 'phone' ? (
+            <AdScene key={video.id} beats={video.beats} index={index} progress={progress} format={format} />
+          ) : (
+            <SceneView key={`${video.id}-${run}-${loop}`} id={video.scene} t={sceneT} format={format} />
+          )}
         </div>
       </div>
 

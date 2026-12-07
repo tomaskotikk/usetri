@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 const KEY = 'usetri-cookie-notice'
 
@@ -21,8 +22,10 @@ function readSeen() {
 export function CookieNotice() {
   const seen = useSyncExternalStore(noop, readSeen, () => true)
   const [closed, setClosed] = useState(false)
+  // Internal recording pages: the bar would end up inside the exported video.
+  const studio = /^\/(reklama|prispevky|banner|logo|usetrilek)(\/|$)/.test(usePathname() ?? '')
 
-  if (seen || closed) return null
+  if (seen || closed || studio) return null
 
   function close() {
     try {

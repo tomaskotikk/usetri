@@ -45,6 +45,10 @@ export interface Mail {
   button?: { label: string; href: string }
   /** Short lines under the button — the "what happens next" list. */
   points?: string[]
+  /** A ready-made block (see offerCard / factsCard) shown under the intro. */
+  card?: string
+  /** Plain-text version of the card, for the text part. */
+  cardText?: string
   /** Why this person is getting the mail. Required by good practice and by us. */
   reason: string
 }
@@ -88,6 +92,13 @@ export function render(mail: Mail) {
         </tr>`
     : ''
 
+  const card = mail.card
+    ? `
+        <tr>
+          <td style="padding:24px 36px 0 36px;">${mail.card}</td>
+        </tr>`
+    : ''
+
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f9fc;margin:0;padding:32px 12px;">
   <tr>
     <td align="center">
@@ -102,7 +113,7 @@ export function render(mail: Mail) {
             <h1 style="margin:0;font-size:26px;line-height:1.25;font-weight:800;letter-spacing:-0.03em;color:${INK};">${mail.heading}</h1>
             <p style="margin:14px 0 0 0;font-size:16px;line-height:1.6;color:${MUTED};">${mail.intro}</p>
           </td>
-        </tr>${list}${button}
+        </tr>${card}${list}${button}
         <tr>
           <td style="padding:32px 36px 32px 36px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
@@ -128,6 +139,7 @@ export function renderText(mail: Mail) {
     mail.heading,
     '',
     mail.intro,
+    ...(mail.cardText ? ['', mail.cardText] : []),
     ...(mail.points?.length ? ['', ...mail.points.map((p) => `- ${p.replace(/<[^>]+>/g, '')}`)] : []),
     ...(mail.button ? ['', `${mail.button.label}: ${mail.button.href}`] : []),
     '',
@@ -135,5 +147,69 @@ export function renderText(mail: Mail) {
     `Ušetři — plať jen svůj podíl · ${mail.site}`,
     mail.reason,
   ]
-  return lines.join('\n')
+  // Intro and footer may carry a little markup; the text part gets none.
+  return lines
+    .join('\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+}
+
+/**
+ * The offer as a card: service colour stripe, name and plan, the price per seat
+ * big, and the seats left. Every value passed in must already be escaped.
+ */
+export function offerCard(o: {
+  color: string
+  service: string
+  plan: string
+  price: number
+  fullPrice: number
+  free: number
+  owner: string
+  note?: string | null
+}) {
+  const cut = o.fullPrice > 0 ? Math.max(0, Math.round((1 - o.price / o.fullPrice) * 100)) : 0
+  const seats = o.free === 1 ? '1 volné místo' : o.free < 5 ? `${o.free} volná místa` : `${o.free} volných míst`
+  const note = o.note
+    ? `<p style="margin:14px 0 0 0;padding:12px 14px;background:#f7f9fc;border-radius:10px;font-family:${SANS};font-size:14px;line-height:1.5;color:${MUTED};">„${o.note}“</p>`
+    : ''
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${BORDER};border-radius:16px;border-collapse:separate;">
+  <tr>
+    <td width="6" style="background:${o.color};border-radius:16px 0 0 16px;font-size:0;">&nbsp;</td>
+    <td style="padding:20px 22px;font-family:${SANS};">
+      <p style="margin:0;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:${FAINT};">Nabízí ${o.owner}</p>
+      <p style="margin:6px 0 0 0;font-size:20px;font-weight:800;letter-spacing:-0.02em;color:${INK};">${o.service}</p>
+      <p style="margin:2px 0 0 0;font-size:14px;color:${MUTED};">${o.plan}</p>
+      <table role="presentation" cellpadding="0" cellspacing="0" style="margin-top:16px;">
+        <tr>
+          <td style="font-family:${SANS};font-size:34px;font-weight:800;letter-spacing:-0.04em;color:${INK};">${o.price.toLocaleString('cs-CZ')}&nbsp;Kč</td>
+          <td style="padding-left:8px;font-family:${SANS};font-size:14px;color:${MUTED};">/ měsíc za místo</td>
+        </tr>
+      </table>
+      <p style="margin:10px 0 0 0;font-family:${SANS};font-size:14px;">
+        <span style="display:inline-block;background:#e6fbf4;color:#007a56;font-weight:700;padding:4px 10px;border-radius:999px;">${seats}</span>
+        ${cut > 0 ? `<span style="display:inline-block;margin-left:6px;background:#f1f3f8;color:${MUTED};font-weight:600;padding:4px 10px;border-radius:999px;">o ${cut} % levněji než sám</span>` : ''}
+      </p>
+      ${note}
+    </td>
+  </tr>
+</table>`
+}
+
+/** Label/value rows in a soft box, for the admin mails. Values must be escaped. */
+export function factsCard(rows: [string, string][]) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f7f9fc;border-radius:16px;">
+  ${rows
+    .map(
+      ([label, value], i) => `<tr>
+    <td style="padding:${i ? '0' : '18px'} 20px 12px 20px;font-family:${SANS};font-size:13px;color:${FAINT};" width="40%">${label}</td>
+    <td style="padding:${i ? '0' : '18px'} 20px 12px 0;font-family:${SANS};font-size:15px;font-weight:600;color:${INK};">${value}</td>
+  </tr>`,
+    )
+    .join('')}
+  <tr><td colspan="2" style="font-size:0;padding:0 0 6px 0;">&nbsp;</td></tr>
+</table>`
 }

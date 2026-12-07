@@ -14,6 +14,7 @@ export type Database = {
           instagram: string | null
           facebook: string | null
           contact_email: string | null
+          notify_offers: boolean
         }
         Insert: { id: string; full_name?: string | null; avatar_url?: string | null }
         Update: {
@@ -22,7 +23,14 @@ export type Database = {
           instagram?: string | null
           facebook?: string | null
           contact_email?: string | null
+          notify_offers?: boolean
         }
+        Relationships: []
+      }
+      admins: {
+        Row: { user_id: string; created_at: string }
+        Insert: { user_id: string }
+        Update: { user_id?: string }
         Relationships: []
       }
       services: {

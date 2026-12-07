@@ -69,6 +69,11 @@ export default function PrivacyPage() {
             o dění ve tvých skupinách.
           </LI>
           <LI>
+            <strong>Upozornění na nové nabídky</strong> — když někdo založí nabídku, pošleme ti krátký
+            e-mail. Odhlásíš se jedním kliknutím v patičce každého takového e-mailu (oprávněný zájem,
+            § 7 odst. 3 zákona č. 480/2004 Sb.).
+          </LI>
+          <LI>
             <strong>Právní povinnost</strong> — pokud nám zákon uloží údaje uchovat.
           </LI>
           <LI>
